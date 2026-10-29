@@ -1,0 +1,10 @@
+=== Stage 4 summary (reference-version pairs) ===
+outcome   DRIFT  NEVER_RESOLVED      OK
+ref_type                               
+IDENT       100           12306  114427
+PATH        203           55689  104327
+SCRIPT       18            1722    6929
+TOOL          5             192    1644
+TOTAL       326           69909  227327
+repos processed: 150 ok, 0 failed
+DRIFT candidates written: 326

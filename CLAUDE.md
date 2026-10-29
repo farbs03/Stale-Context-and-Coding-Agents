@@ -37,6 +37,8 @@ python -m phase1.discover       # Stage 1: code-search sample -> data/interim/re
 python -m phase1.clone [--benchmark]  # Stage 2a: bare full clones -> data/repos/
 python -m phase1.history        # Stage 2b: context-file versions -> data/interim/versions.jsonl
 python -m phase1.extract [--sample 20]  # Stage 3: references -> data/interim/references.jsonl
+python -m phase1.drift          # Stage 4: DRIFT candidates -> data/processed/candidates.jsonl
+python -m phase1.sample [--verify]  # Stage 5: coding_sheet.csv + coding_cards/; --verify checks permalinks
 python -m pytest -q tests       # run before committing
 ```
 
