@@ -192,3 +192,21 @@ def test_idents_present_matches_git_grep(tmp_path):
         assert res.ident_files("HEAD", "parseConfig") == ["src/app.py"]
     finally:
         res.close()
+
+
+def test_non_ascii_rename_destination(tmp_path):
+    """name-status output must not quote non-ASCII paths (core.quotePath)."""
+    root = tmp_path / "o__u"
+    root.mkdir()
+    def run(*args):
+        subprocess.run(["git", "-C", str(root), "-c", "user.email=t@e.com", "-c", "user.name=t",
+                        *args], check=True, capture_output=True)
+    run("init", "-q", "-b", "main")
+    (root / "skills").mkdir()
+    (root / "skills" / "多图.json").write_text("{}", encoding="utf-8")
+    run("add", "."); run("commit", "-q", "-m", "a")
+    run("mv", "skills/多图.json", "skills/剧本.json"); run("commit", "-q", "-m", "rename")
+    s = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD~1"], capture_output=True,
+                       text=True).stdout.strip()
+    cause = drift.cause_for_path(root, s, "HEAD", "skills/多图.json")
+    assert cause["message"] == "rename" and cause["renamed_to"] == "skills/剧本.json"

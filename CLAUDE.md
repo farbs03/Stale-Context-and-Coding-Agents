@@ -40,6 +40,7 @@ python -m phase1.extract [--sample 20]  # Stage 3: references -> data/interim/re
 python -m phase1.drift          # Stage 4: DRIFT candidates -> data/processed/candidates.jsonl
 python -m phase1.sample [--verify]  # Stage 5: coding_sheet.csv + coding_cards/; --verify checks permalinks
 python -m phase1.apply_codes    # merge data/processed/llm_codes.csv into the sheet (skips reviewed/hand-coded rows)
+python -m phase1.analyze        # Stage 6: outputs/tables/*.tex, outputs/figures/*.pdf, outputs/phase1_summary.md
 python -m pytest -q tests       # run before committing
 ```
 
@@ -63,8 +64,10 @@ API responses are cached gzipped under `data/raw/<namespace>/` (`phase1/github_a
 2. **Coding columns are LLM-coded, human-verified** (researcher's decision, see
    `DECISIONS.md`). Claude may pre-fill `is_stale`, `content_category`, `change_type`,
    `loud_or_silent`, `coder_notes` from the card evidence, and must set `coded_by` to the
-   model id on every row it codes. Claude **never fills `human_review`** (the researcher marks
-   each row `ok` / `changed`) and never presents unreviewed codes as human judgments.
+   model id on every row it codes. `human_review` holds the researcher's verdict (`ok` /
+   `changed`): Claude never fills it on its own judgment, only to record verdicts the
+   researcher states explicitly (logged in `DECISIONS.md`), and never presents unreviewed
+   codes as human judgments.
 3. **Reproducibility:** all parameters live in `config.yaml`; fixed random seeds; pinned
    dependency versions; record tool and model versions in run metadata. `data/raw/` is
    never modified after download.

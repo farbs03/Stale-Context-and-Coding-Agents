@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Stale duration of confirmed instances (censored durations are lower bounds).}
+\label{tab:duration}
+\begin{tabular}{lr}
+\toprule
+Measure & Value \\
+\midrule
+Confirmed stale instances & 82 \\
+Fixed by a later version & 56 (68\%) \\
+Still stale at HEAD (right-censored) & 26 (32\%) \\
+Median days stale, fixed (IQR) & 13.0 (0.5--37.9) \\
+Median days stale, all incl. censored (IQR) & 22.6 (2.0--97.4) \\
+Fixed within one day & 15 \\
+Fix message matches correction regex (heuristic) & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}

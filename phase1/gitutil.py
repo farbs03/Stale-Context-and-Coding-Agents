@@ -16,7 +16,9 @@ class GitError(RuntimeError):
 
 def git(repo: Path | None, *args: str, timeout: float | None = 600, check: bool = True,
         input_bytes: bytes | None = None) -> bytes:
-    cmd = ["git"] + (["-C", str(repo)] if repo else []) + list(args)
+    # core.quotePath=false: print non-ASCII paths verbatim instead of "å§..."-quoting
+    # them, so name-status output can be matched against tree paths.
+    cmd = ["git", "-c", "core.quotePath=false"] + (["-C", str(repo)] if repo else []) + list(args)
     try:
         proc = subprocess.run(cmd, capture_output=True, timeout=timeout, env=GIT_ENV,
                               input=input_bytes)

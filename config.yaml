@@ -134,3 +134,17 @@ phase1:
       content_category: [build_run, testing, structure, impl_api, conventions, tooling_deps, other]
       change_type: [rename, move, deletion, tool_switch, version_config, other]
       loud_or_silent: [loud, silent]
+
+  # Stage 6 analysis (python -m phase1.analyze).
+  analysis:
+    ci_level: 0.95                 # Wilson score intervals for proportions
+    # Sensitivity check only (the coded sample is not re-drawn): IDENT candidates whose
+    # identifier occurs at S only in generated/bundled files under these globs.
+    generated_path_globs: ["dist/*", "*/dist/*", "*.min.js", "*.min.mjs", "*.min.css",
+                           "*.bundle.js"]
+    colors:                        # dataviz reference palette, light mode (validated)
+      series: ["#2a78d6", "#eb6834"]
+      surface: "#fcfcfb"
+      text: "#0b0b0b"
+      text_secondary: "#52514e"
+      grid: "#e4e3df"

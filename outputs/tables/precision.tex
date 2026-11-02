@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Detector precision on the coded sample (heuristic detector; labels LLM-coded, human-verified).}
+\label{tab:precision}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Type & Candidates & Coded & Stale & Not stale & Unsure & Precision & 95\% CI \\
+\midrule
+PATH & 203 & 59 & 49 & 10 & 0 & 83\% & 72--91\% \\
+IDENT & 100 & 30 & 24 & 6 & 0 & 80\% & 63--90\% \\
+SCRIPT & 18 & 6 & 6 & 0 & 0 & 100\% & 61--100\% \\
+TOOL & 5 & 5 & 3 & 1 & 1 & 60\% & 23--88\% \\
+\midrule
+All & 326 & 100 & 82 & 17 & 1 & 82\% & 73--88\% \\
+\bottomrule
+\end{tabular}
+\end{table}
