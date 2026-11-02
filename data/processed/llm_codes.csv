@@ -1,0 +1,51 @@
+candidate_id,is_stale,content_category,change_type,loud_or_silent,coder_notes,coded_by
+ec5182e9c226,yes,structure,deletion,silent,Japanese locale removed (chore(i18n): remove japanese locale); tree still lists locales/ja/. Silent: an agent adding i18n keys may recreate ja/.,claude-opus-5-5
+36c2a144bf0b,yes,conventions,deletion,silent,"Naming rules describe apps/cli command modules; 'cleanup' (f0cc81dbac) removed apps/cli entirely, so RuntimeEvent and the whole convention no longer apply to any code.",claude-opus-5-5
+4e3f706cd88b,yes,testing,rename,loud,Async test uplift replaced WpfTestSta.Invoke with WpfTestSta.RunOnStaAsync; calling Invoke fails to compile.,claude-opus-5-5
+291c19dcbbd3,yes,conventions,move,loud,src/evaluate.py moved to src/small_vlm_sop_check/core/evaluate.py (src-layout refactor); pointer to its docstring broken. Fixed same day.,claude-opus-5-5
+e7a8ba657504,yes,testing,move,loud,apps/daemon renamed to apps/server; e2e suite now at apps/server/src/__tests__/e2e. Fixed same day.,claude-opus-5-5
+d11b3fc64b65,yes,structure,move,loud,playwright-core merged into single crate crates/playwright; tree kept listing crates/playwright-core/src/lib.rs ~150 days.,claude-opus-5-5
+3ab4f5a846e4,no,,,,False positive: .claude/ is now gitignored and generated locally by sync-skills.mjs after clone (cause commit body); 'prefer repo-local .claude/agents' still holds for a synced checkout.,claude-opus-5-5
+b978d58bb4e5,yes,structure,move,loud,"backon/_retry.py split into package backon/_retry/ (_api.py, _classes.py, ...); retry() and Retrying now live in submodules.",claude-opus-5-5
+5668ea93b635,yes,build_run,move,loud,Launch command 'python tools/annotator/serve.py' broken: moved to src/small_vlm_sop_check/apps/annotator.py. Fixed same day.,claude-opus-5-5
+adadb36ae927,yes,impl_api,deletion,loud,"useExchangeRateForm hook deleted in multi-currency refactor; replaced by a CurrencyProvider/core-rates design, not a renamed hook.",claude-opus-5-5
+d6f29810eddf,yes,impl_api,rename,loud,AuthLanguageSwitcher replaced by AuthLanguagePicker (PR feat/login-language-selector).,claude-opus-5-5
+8cbff84e624c,no,,,,"False positive: dist/ is gitignored build output; package.json still builds and ships dist/runtime-entry.js (bin/files/exports), so the statement about the npm package holds.",claude-opus-5-5
+17248764a53e,no,,,,"False positive: 'options.defaultType' matched only inside generated dist/ccxt.browser.min.js; the statement is about a nested key in keys.json, which still has defaultType.",claude-opus-5-5
+974507bde2db,yes,structure,move,loud,anelastic_formulation.jl moved to src/AtmosphereModels/AnelasticFormulations/ in the Formulations interface refactor.,claude-opus-5-5
+56adf2826106,yes,structure,deletion,loud,SchedulePanel removed when the legacy ConfigurationModal UI was decommissioned; component inventory not updated for 14 days.,claude-opus-5-5
+f85b0727a385,yes,impl_api,deletion,loud,initCRDField/externalNameEntry initializer mechanism removed in PR #80; the whole paragraph describes removed code.,claude-opus-5-5
+75807fb3ec9b,yes,structure,move,loud,tools/annotator/ moved into the package (src/small_vlm_sop_check/apps/annotator.py + templates); launch command on the same line also broken.,claude-opus-5-5
+a4f8d617d8bb,yes,conventions,move,silent,"logging.json relocated to config/editor/logging.json; formatting rule names a nonexistent path, so an agent editing the real file may not apply it.",claude-opus-5-5
+c718e4ee97e0,yes,impl_api,rename,loud,useCurrentProject store replaced by useCurrentWorkspace (workspace management refactor).,claude-opus-5-5
+34f7d9f2792d,yes,tooling_deps,tool_switch,loud,Makefile rewritten for the native Rust CLI; pnpm-based dependency targets (add-dev-packages) removed.,claude-opus-5-5
+8f59f47b983e,yes,structure,move,loud,libcalibre extracted from src-tauri/ to crates/libcalibre; stale ~222 days.,claude-opus-5-5
+f8ecd5e4afc7,yes,impl_api,deletion,loud,showSplashAndStartServer removed when desktop entry points were routed through a state machine; update-on-launch logic now lives elsewhere. Loud = an agent searching for it finds nothing.,claude-opus-5-5
+2b21a7e29d72,no,,,,False positive: negated mention ('carry no npm publish step'); adding pnpm-lock.yaml does not contradict it.,claude-opus-5-5
+4398aba29412,yes,structure,deletion,loud,"Referenced design doc BESTOFN_COMPLETE_SOLUTION.md deleted in 'cleaned up a little'; pointer dangling, still at HEAD.",claude-opus-5-5
+3ced3c6056fe,yes,conventions,deletion,loud,coinbaseadvanced alias removed; one of two example alias files no longer exists (binanceus.ts still valid). Guidance otherwise holds; low impact.,claude-opus-5-5
+81cf7079ada2,yes,structure,other,loud,"publish.yml and test.yml consolidated into ci.yml (dynamic matrix). Candidate new change_type for merges/splits (cf. d11b3fc64b65, b978d58bb4e5, coded move).",claude-opus-5-5
+c3e1d6628735,yes,structure,deletion,loud,changelog.ts workflow deleted; workflow inventory table still lists it.,claude-opus-5-5
+4e31f957d8c7,yes,impl_api,deletion,loud,"Image proxy feature removed (api/media/proxy.ts deleted); SSRF note names a nonexistent endpoint. Stale within hours, still at HEAD.",claude-opus-5-5
+04ef8eb094af,yes,structure,move,loud,Custom hooks moved from lib/hooks/ to hooks/.,claude-opus-5-5
+33229a5b1052,yes,structure,deletion,loud,Example pruned (Prune unused examples #262); examples list not updated for ~68 days.,claude-opus-5-5
+684dd8ba6f94,yes,build_run,tool_switch,silent,Package vendored into the pnpm monorepo; its package-lock.json removed. 'npm install' there likely runs but bypasses the pnpm workspace (or fails on workspace: deps); outcome uncertain.,claude-opus-5-5
+ce4a8626f276,unsure,,,,uv.lock and [tool.uv.sources] added; 'pip install -e' still works but ignores uv sources/lockfile. Whether the pip commands are now wrong depends on whether local path sources are required.,claude-opus-5-5
+0a07caf0183e,yes,impl_api,deletion,loud,Design doc plans/plan_diligent.md deleted in a branch merge; pointer for DILIGENT renderer details dangling ~19 days.,claude-opus-5-5
+da8e05a2f934,yes,conventions,move,loud,user/kapi.h moved/renamed to user/appkit/appkit.h (AppKit); doc-update rule names the old header. Fixed same day.,claude-opus-5-5
+00de015a3d8c,yes,conventions,deletion,loud,src/lib/api/client.ts (apiFetch/apiMutate) deleted in zod/zustand refactor; 'add a feature' recipe still says to use apiFetch.,claude-opus-5-5
+ba52389a7474,no,,,,False positive: the line itself says '.claude/skills - generated by sync'; dir is now gitignored and generated locally by sync-skills.,claude-opus-5-5
+c4621a7aa14e,yes,tooling_deps,version_config,loud,juice upgraded 12.1.0 -> 12.1.1; patch file renamed accordingly.,claude-opus-5-5
+eba35f0b54ef,no,,,,False positive: brentRoot is cited as an anti-pattern to avoid; its removal implements the rule.,claude-opus-5-5
+fd53891c923e,no,,,,False positive: Tool.Info still exists (namespace Tool { interface Info } in packages/opencode/src/tool/tool.ts); the dotted string just no longer appears literally in code.,claude-opus-5-5
+47c55f95d859,no,,,,False positive: generic command-module template with effect.rs marked [optional]; deleting the last effect.rs does not invalidate it (apps/cli command modules still exist at the cause commit).,claude-opus-5-5
+c8ba2d021495,yes,impl_api,rename,silent,Hero DrawingImage resources replaced by HomeHeroDarkBitmap/HomeHeroLightBitmap; a WPF DynamicResource with a missing key fails silently (blank image).,claude-opus-5-5
+b6ecbdb6ac41,yes,structure,deletion,loud,PermissionPreviewModal removed with legacy ConfigurationModal; component inventory not updated for 14 days.,claude-opus-5-5
+06f993a4240b,yes,testing,rename,loud,Package renamed SwifQL -> SQL; Tests/SwifQLTests -> Tests/SQLTests. Fixed same day.,claude-opus-5-5
+ca10cd71dbdd,no,,,,"False positive: conditional naming rule ('ui.rs -> ui/mod.rs when rendering is complex'), not a claim that a ui/mod.rs exists.",claude-opus-5-5
+d53b6b6ccc7c,yes,structure,move,silent,pages/workspaces split into components/workspaces (dialogs); page files deleted. Directory entry in a tree: an agent may add files to a dead location.,claude-opus-5-5
+edf2892b7aec,yes,build_run,rename,loud,Script dev:server renamed dev:legacy-server; backend dev is now dev:api (cargo run -p ralph-api). Missing-script error.,claude-opus-5-5
+559de0f4ff63,yes,tooling_deps,version_config,loud,@codemirror/view bumped; patch 6.43.4 replaced by 6.43.5.,claude-opus-5-5
+72eb8d4d831d,yes,tooling_deps,version_config,loud,Hook config moved from .pre-commit-config.yaml to prek.toml (Switches to prek.toml).,claude-opus-5-5
+57bf3369051a,yes,tooling_deps,tool_switch,loud,Makefile rewritten for the native Rust CLI; update-lock (pnpm) target removed.,claude-opus-5-5
+134cbf965e5b,yes,structure,deletion,silent,WAV sound files removed in migration to Web Audio API/Opus; no correct.* replacement in the cause commit. Code referencing /sounds/correct.wav builds but 404s at runtime.,claude-opus-5-5

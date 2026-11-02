@@ -39,6 +39,7 @@ python -m phase1.history        # Stage 2b: context-file versions -> data/interi
 python -m phase1.extract [--sample 20]  # Stage 3: references -> data/interim/references.jsonl
 python -m phase1.drift          # Stage 4: DRIFT candidates -> data/processed/candidates.jsonl
 python -m phase1.sample [--verify]  # Stage 5: coding_sheet.csv + coding_cards/; --verify checks permalinks
+python -m phase1.apply_codes    # merge data/processed/llm_codes.csv into the sheet (skips reviewed/hand-coded rows)
 python -m pytest -q tests       # run before committing
 ```
 
@@ -59,8 +60,11 @@ API responses are cached gzipped under `data/raw/<namespace>/` (`phase1/github_a
 
 1. **Never fabricate or simulate data, results, or API responses.** If a step fails,
    report the failure. Never silently substitute synthetic or placeholder data.
-2. **Never fill human-coding columns** (`is_stale`, `content_category`, `change_type`,
-   `loud_or_silent`, `coder_notes`, or any column marked HUMAN). The researcher codes these.
+2. **Coding columns are LLM-coded, human-verified** (researcher's decision, see
+   `DECISIONS.md`). Claude may pre-fill `is_stale`, `content_category`, `change_type`,
+   `loud_or_silent`, `coder_notes` from the card evidence, and must set `coded_by` to the
+   model id on every row it codes. Claude **never fills `human_review`** (the researcher marks
+   each row `ok` / `changed`) and never presents unreviewed codes as human judgments.
 3. **Reproducibility:** all parameters live in `config.yaml`; fixed random seeds; pinned
    dependency versions; record tool and model versions in run metadata. `data/raw/` is
    never modified after download.

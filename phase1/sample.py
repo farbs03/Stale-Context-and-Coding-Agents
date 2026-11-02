@@ -5,7 +5,9 @@ Usage:
   python -m phase1.sample            # build sheet + cards
   python -m phase1.sample --verify   # acceptance: re-read sheet, check N permalinks load
 
-HUMAN columns are created empty and are never filled by this script.
+Coding columns are created empty; `phase1.apply_codes` fills them from LLM codes (recorded in
+`coded_by`). `human_review` is the researcher's column and is never filled by code.
+Refuses to overwrite a sheet that already has codes unless --force is given.
 """
 
 from __future__ import annotations
@@ -25,7 +27,10 @@ import requests
 from phase1.config import DATA_INTERIM, DATA_PROCESSED, DATA_REPOS, phase1_config
 from phase1.gitutil import GitError, git_text, repo_dir
 
-HUMAN_COLUMNS = ["is_stale", "content_category", "change_type", "loud_or_silent", "coder_notes"]
+CODING_COLUMNS = ["is_stale", "content_category", "change_type", "loud_or_silent", "coder_notes"]
+PROVENANCE_COLUMN = "coded_by"
+HUMAN_COLUMNS = ["human_review"]                 # researcher only: ok / changed
+SHEET_COLUMNS = CODING_COLUMNS + [PROVENANCE_COLUMN] + HUMAN_COLUMNS
 TYPE_ORDER = ["TOOL", "SCRIPT", "IDENT", "PATH"]   # rarest first gets first pick under the repo cap
 
 
@@ -134,7 +139,20 @@ def commit_link(repo: str, sha: str | None) -> str:
     return f"https://github.com/{repo}/commit/{sha}" if sha else "(not found)"
 
 
-def diff_snippet(c: dict[str, Any], max_lines: int, excludes: list[str]) -> str:
+def clip(line: str, needle: str, max_chars: int) -> str:
+    """Shorten a long diff line (e.g. minified code) to a window around `needle`."""
+    if len(line) <= max_chars:
+        return line
+    at = line.find(needle)
+    start = 0 if at < 0 else max(0, at - max_chars // 2)
+    start = min(start, len(line) - max_chars)
+    head = line[:1] if start > 0 and line[:1] in "+-" else ""
+    return (f"{head}...{line[start:start + max_chars]}..."
+            f" [{len(line)} chars]" if start > 0 else f"{line[:max_chars]}... [{len(line)} chars]")
+
+
+def diff_snippet(c: dict[str, Any], max_lines: int, excludes: list[str],
+                 max_chars: int) -> str:
     sha = c["cause_commit"]
     if not sha:
         return "(no cause commit identified)"
@@ -175,6 +193,7 @@ def diff_snippet(c: dict[str, Any], max_lines: int, excludes: list[str]) -> str:
         return f"(diff unavailable: {e})"
     if not lines:
         return "(no matching lines in diff)"
+    lines = [clip(ln, val, max_chars) for ln in lines]
     if len(lines) > max_lines:
         lines = lines[:max_lines] + [f"... ({len(lines) - max_lines} more lines)"]
     return "\n".join(lines)
@@ -187,7 +206,7 @@ def ts(t: int | None) -> str:
 
 
 def write_card(c: dict[str, Any], content: str, out_dir: Path, ctx: int, max_diff: int,
-               excludes: list[str]) -> Path:
+               excludes: list[str], max_chars: int) -> Path:
     lines = content.splitlines()
     lo, hi = max(1, c["line_no"] - ctx), min(len(lines), c["line_no"] + ctx)
     excerpt = "\n".join(f"{'>>' if i == c['line_no'] else '  '} {i:4d} | {lines[i - 1]}"
@@ -217,7 +236,7 @@ def write_card(c: dict[str, Any], content: str, out_dir: Path, ctx: int, max_dif
 {f"- **Renamed to:** `{c['renamed_to']}`" if c['renamed_to'] else ''}
 
 {fence}diff
-{diff_snippet(c, max_diff, excludes)}
+{diff_snippet(c, max_diff, excludes, max_chars)}
 {fence}
 
 ## Fix
@@ -242,11 +261,16 @@ def verify(cfg: dict[str, Any]) -> int:
     sheet = pd.read_csv(DATA_PROCESSED / "coding_sheet.csv", encoding="utf-8-sig", dtype=str,
                         keep_default_na=False)
     print(f"coding_sheet.csv parses: {len(sheet)} rows x {len(sheet.columns)} columns")
-    filled = {c: int((sheet[c].str.strip() != "").sum()) for c in HUMAN_COLUMNS}
-    print(f"HUMAN columns present and empty: {filled}")
+    missing = [c for c in SHEET_COLUMNS if c not in sheet.columns]
+    filled = {c: int((sheet[c].str.strip() != "").sum()) for c in SHEET_COLUMNS
+              if c in sheet.columns}
+    coded = sheet["is_stale"].str.strip() != "" if "is_stale" in sheet.columns else None
+    unattributed = int((coded & (sheet[PROVENANCE_COLUMN].str.strip() == "")).sum())         if coded is not None and PROVENANCE_COLUMN in sheet.columns else 0
+    print(f"coding columns present: {not missing} {missing or ''}; filled per column: {filled}")
+    print(f"coded rows without coded_by: {unattributed}")
     n = cfg["sample"]["n_permalinks_to_verify"]
     rows = sheet.sample(n=min(n, len(sheet)), random_state=cfg["seed"])
-    ok_all = all(v == 0 for v in filled.values())
+    ok_all = not missing and unattributed == 0
     for r in rows.itertuples():
         page = requests.get(r.permalink, timeout=30)
         raw_url = (f"https://raw.githubusercontent.com/{r.repo}/{r.version_commit}/"
@@ -268,10 +292,19 @@ def verify(cfg: dict[str, Any]) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--force", action="store_true",
+                    help="overwrite a coding sheet that already contains codes")
     args = ap.parse_args()
     cfg = phase1_config()
     if args.verify:
         return verify(cfg)
+    sheet_path = DATA_PROCESSED / "coding_sheet.csv"
+    if sheet_path.exists() and not args.force:
+        old = pd.read_csv(sheet_path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+        cols = [c for c in SHEET_COLUMNS if c in old.columns]
+        if cols and (old[cols].apply(lambda col: col.str.strip() != "")).any().any():
+            print(f"{sheet_path} already contains codes; refusing to overwrite (use --force).")
+            return 1
 
     cands = [json.loads(ln) for ln in open(DATA_PROCESSED / "candidates.jsonl", encoding="utf-8")]
     uniq = dedupe(cands)
@@ -302,7 +335,7 @@ def main() -> int:
     for c in sample:
         p = write_card(c, contents[(c["repo"], c["context_path"], c["version_idx"])], cards_dir,
                        cc["context_lines"], cc["diff_snippet_max_lines"],
-                       cfg["drift"]["ident_grep_excludes"])
+                       cfg["drift"]["ident_grep_excludes"], cc["diff_line_max_chars"])
         c["card_path"] = p.relative_to(DATA_PROCESSED).as_posix()
 
     df = pd.DataFrame(sample)
@@ -313,7 +346,7 @@ def main() -> int:
              "line_text", "ref_type", "ref_value", "permalink", "card_path"]
     rest = [c for c in df.columns if c not in front]
     df = df[front + rest]
-    for col in HUMAN_COLUMNS:
+    for col in SHEET_COLUMNS:
         df[col] = ""
     df.to_csv(DATA_PROCESSED / "coding_sheet.csv", index=False, encoding="utf-8-sig")
     print(f"sample: {len(df)} rows (pilot {int(df['pilot'].sum())}); by type: "
