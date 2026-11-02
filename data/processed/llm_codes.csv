@@ -49,3 +49,53 @@ edf2892b7aec,yes,build_run,rename,loud,Script dev:server renamed dev:legacy-serv
 72eb8d4d831d,yes,tooling_deps,version_config,loud,Hook config moved from .pre-commit-config.yaml to prek.toml (Switches to prek.toml).,claude-opus-5-5
 57bf3369051a,yes,tooling_deps,tool_switch,loud,Makefile rewritten for the native Rust CLI; update-lock (pnpm) target removed.,claude-opus-5-5
 134cbf965e5b,yes,structure,deletion,silent,WAV sound files removed in migration to Web Audio API/Opus; no correct.* replacement in the cause commit. Code referencing /sounds/correct.wav builds but 404s at runtime.,claude-opus-5-5
+863ca4a11270,yes,structure,deletion,loud,"Referenced doc BESTOFN_QUICK_REFERENCE.md deleted in 'cleaned up a little'; documentation index dangling, still at HEAD (cf. 4398aba29412).",claude-opus-5-5
+e65fc9f970e0,yes,impl_api,rename,silent,Hero DrawingImage resources replaced by HomeHeroDarkBitmap/HomeHeroLightBitmap; a WPF DynamicResource with a missing key fails silently (cf. c8ba2d021495).,claude-opus-5-5
+2cea3bdb29b8,yes,structure,deletion,loud,test/dummy/app/code_examples/button/default.txt deleted in the showcase-helper change; tree still lists it. Resolves again at HEAD (re-added later).,claude-opus-5-5
+c4f2e6b8fece,yes,testing,tool_switch,silent,"Repo switched npm -> pnpm (Spike: npm -> pnpm). 'npm run test:staged' would likely still run the script, so the error is not immediate. Fixed next day.",claude-opus-5-5
+efb3789d0f8d,yes,structure,move,loud,playwright-core merged into single crate; protocol/ now at crates/playwright/src/protocol (cf. d11b3fc64b65).,claude-opus-5-5
+c80f0f922f4d,yes,structure,move,loud,Server lifecycle moved from playwright-core/src/server.rs to crates/playwright/src/server/playwright_server.rs (single-crate refactor).,claude-opus-5-5
+9637b8773c7e,yes,testing,deletion,loud,qa/environments/ QA docs deleted ('rm more'); list of QA surfaces still names it.,claude-opus-5-5
+b5ba433b7bd3,yes,impl_api,deletion,silent,Per-instance encryption key mechanism removed (no InitEncryptionKey anywhere at E; commit restores a shared 115 relay key). Statement about auto-generated config/encryption.key is now false but causes no immediate error.,claude-opus-5-5
+0838db3a3122,yes,impl_api,rename,loud,@casys/mcp-server bumped to ^0.21: ConcurrentMCPServer replaced by McpApp; server bootstrap description outdated.,claude-opus-5-5
+5860e4e62fba,no,,,,"False positive: 'AI/Sentinel' is a feature name, not a path; the paths the line gives (Common/Server/Utils/AI/, AIAgent/) and Internal/Roadmap/AISentinelExecution.md still exist. The Sentinel dir was renamed SRE, so the feature name may be dated.",claude-opus-5-5
+43311f7c5fe9,yes,structure,deletion,silent,graphics-ext engine layer retired (MOD-RETIRE-1) along with the CNAEXT_GuardDiscipline ctest; the paragraph describes a removed module. ctest -R on a missing test only reports 'no tests found'.,claude-opus-5-5
+93d3da05d3e2,yes,structure,deletion,loud,TaskModal.tsx deleted when the original TaskDraft modal was restored; component tree still lists it.,claude-opus-5-5
+efdf40cd22c7,no,,,,"False positive: child_process.spawn is a generic example of what to mock in tests, not a claim about repo code.",claude-opus-5-5
+cf19bebf9edf,yes,impl_api,deletion,loud,init_registry() removed: CommandRegistry became a Bevy resource (grim-scene refactor step 6). Fixed same day.,claude-opus-5-5
+99664250d091,yes,conventions,rename,silent,"API client naming changed to <verb><Entity>Mutation modules (createIncome -> createIncomeMutation); naming convention examples outdated, agent would follow the old pattern without error.",claude-opus-5-5
+cc47bd23605f,yes,structure,deletion,loud,"C# PascalCase wrappers dropped ('drop leftover wrappers'); cs/ccxt/wrappers/ gone, table still points there.",claude-opus-5-5
+da9a6756ba33,yes,impl_api,deletion,loud,ExternalNameInitializers removed with the initCRDField mechanism in PR #80 (cf. f85b0727a385).,claude-opus-5-5
+a56e10dbe95a,yes,build_run,tool_switch,loud,Go binary targets (install/uninstall/binary/release) dropped from the Makefile; cargo now builds and installs the Rust CLI.,claude-opus-5-5
+862259e5bb3e,no,,,,"False positive: committed build output in backend/web_statics/ was removed and gitignored; the frontend production build still outputs there, so the statement holds.",claude-opus-5-5
+1085f8cf1e7f,yes,conventions,deletion,loud,components/animations.tsx deleted in dead-code cleanup; 'standardized ease via components/animations.tsx' style rule now points nowhere.,claude-opus-5-5
+3ccc94cf18e6,no,,,,False positive: negated mention ('per-folder layout (no _journal.json)'); removing _journal.json is consistent with the statement.,claude-opus-5-5
+3b1e93b48ede,yes,structure,deletion,loud,Referenced doc BESTOFN_VISUAL_GUIDE.md deleted in 'cleaned up a little' (cf. 863ca4a11270).,claude-opus-5-5
+ae5428a9ed13,yes,conventions,deletion,loud,TournamentSession.RemovePhoto removed; reference example of rich domain behavior lists a method that no longer exists.,claude-opus-5-5
+8293cc41fa3f,yes,conventions,rename,loud,Stimulus index migrated to TypeScript: index.js -> index.ts; 'add a component' recipe step names the old file.,claude-opus-5-5
+c97b5d542398,no,,,,False positive: dist/ is gitignored build output; build:package still emits dist/pure-rust.js (cf. 8cbff84e624c).,claude-opus-5-5
+e7d9f088e02a,no,,,,False positive: RealtimeTranscriber is named as the legacy API to avoid; its removal is consistent with the advice to use assemblyai.streaming.v3.,claude-opus-5-5
+38fab2e47f0b,yes,conventions,move,loud,docs/cli.md moved to the separate nexus-docs repository; the documentation-update procedure still says to edit it here.,claude-opus-5-5
+896fbef1824c,yes,structure,move,loud,Tmux utilities moved to src/multiplexer/tmux/ when zellij support added a multiplexer abstraction.,claude-opus-5-5
+4071972e7a87,yes,build_run,tool_switch,silent,Repo moved TS packages into a pnpm + turbo workspace; package-locks removed. 'npm install' in a package likely runs but bypasses the workspace (cf. 684dd8ba6f94).,claude-opus-5-5
+c937b4995829,yes,build_run,other,loud,Single 'box' image split into layered base + claude images: build-box replaced by build-base/build-claude. Fixed same day.,claude-opus-5-5
+74632dc2c326,yes,structure,deletion,loud,PLAN.md removed ('remove internal planning documents'); tree still lists it.,claude-opus-5-5
+a9f863251b72,yes,structure,move,loud,deploy/scripts.js split into deploy/js/*.js modules (js reorg); stale ~204 days.,claude-opus-5-5
+88cfe6a9a489,no,,,,False positive: levenbergMarquardt is cited as an anti-pattern to avoid; its removal implements the rule (cf. eba35f0b54ef).,claude-opus-5-5
+057170b234c1,yes,structure,rename,loud,Package renamed SwifQL -> SQL; Sources/SwifQL -> Sources/SQL. Fixed same day.,claude-opus-5-5
+2c9104482ddd,yes,structure,deletion,loud,AdvancedTab removed when the 4-tab config modal was replaced by a 2-panel layout; component inventory outdated.,claude-opus-5-5
+453dc276501e,yes,other,move,loud,memory/skills/*.json removed when memo storage moved (fix message: paths moved to .aios/memo). Agent-skill/workflow file reference; card diff empty because of non-ASCII path quoting.,claude-opus-5-5
+eec1e90d6039,yes,structure,deletion,silent,test/dummy/app/code_examples/button/ deleted in the showcase-helper change (re-added later; resolves at HEAD). Directory entry in a tree.,claude-opus-5-5
+036d868ab818,yes,conventions,deletion,silent,vibeCodingClient removed as dead code; it was only the example of an allowed separate Axios instance. Guidance holds; low impact.,claude-opus-5-5
+075e875bb845,yes,structure,deletion,loud,Vendored bam_codec deleted (refactor!: delete vendored bam_codec); module list still names it.,claude-opus-5-5
+fae9f3fe6013,no,,,,"False positive: 'apps/website/pages/foundations' is a plugin id in an 'Imported by' list, not a path; the foundations plugin still exists. Only config/.../section.origin.jsonc was removed.",claude-opus-5-5
+7ae2473770c4,yes,impl_api,deletion,loud,"identifierFromProvider() constructor removed in PR #80 (cf. f85b0727a385, da9a6756ba33).",claude-opus-5-5
+dd12e9c8f291,yes,impl_api,tool_switch,silent,"react-icons/md migrated to Material Symbols (symbol(...) IconRef); MdPendingActions and the other Md* names no longer exist. Prose explanation, no immediate error.",claude-opus-5-5
+5c217bd2aed5,yes,testing,deletion,loud,teardownTestSuiteForFixture deleted with the suite-context cache; setup is now self-contained. Key-helpers list outdated.,claude-opus-5-5
+1dec7a6fd136,yes,tooling_deps,version_config,loud,juice bumped 12.1.1 -> 12.1.2; patch file renamed accordingly (cf. c4621a7aa14e).,claude-opus-5-5
+2b8d006ee6f6,yes,build_run,deletion,loud,Package-level .github/workflows/pages.yml removed as cruft (nested workflows do not run in a monorepo); Pages deployment description outdated.,claude-opus-5-5
+b04d465e34b1,yes,structure,move,loud,build_scripts/ moved to scripts/release/ when the backend moved into backend/. Fixed same day.,claude-opus-5-5
+43694f807402,yes,structure,other,loud,test.yml and publish.yml consolidated into ci.yml (dynamic matrix) (cf. 81cf7079ada2).,claude-opus-5-5
+3235a2bc2024,yes,build_run,deletion,loud,cmake/CnaLibrary.cmake deleted when module CMake ownership was localized; where the source-partition validator went was not verified. Fixed same day.,claude-opus-5-5
+f63733d0b1bc,yes,build_run,tool_switch,loud,make release dropped; releases now built by cargo and .github/workflows/release.yml (cf. a56e10dbe95a).,claude-opus-5-5
+dd281614ee27,yes,structure,deletion,loud,Orphaned ChatPanel component removed; component tree still lists it.,claude-opus-5-5
