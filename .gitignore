@@ -10,3 +10,5 @@ data/raw/commits/
 data/interim/versions.jsonl
 data/interim/references.jsonl
 data/interim/globs.jsonl
+
+report
