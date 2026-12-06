@@ -1,0 +1,43 @@
+{
+  "group": "django__django__3.0",
+  "lines": 109,
+  "facts": 142,
+  "facts_by_category": {
+    "structure": 62,
+    "conventions": 37,
+    "impl_api": 33,
+    "testing": 6,
+    "build_run": 3,
+    "tooling_deps": 1
+  },
+  "commits_checked": 36,
+  "errors": [],
+  "warnings": [
+    "backticked tokens without a fact: ['_', 'models.py', 'print', 'tests.py']",
+    "django__django-10554: facts name exact gold file(s): ['P31', 'P32']",
+    "django__django-11087: facts name exact gold file(s): ['P36']",
+    "django__django-11095: facts name exact gold file(s): ['P52']",
+    "django__django-11119: facts name exact gold file(s): ['P56']",
+    "django__django-11133: facts name exact gold file(s): ['P47']",
+    "django__django-11149: facts name exact gold file(s): ['P52']",
+    "django__django-11163: facts name exact gold file(s): ['P41']",
+    "django__django-11179: facts name exact gold file(s): ['P36']",
+    "django__django-11211: facts name exact gold file(s): ['P34']",
+    "django__django-11265: facts name exact gold file(s): ['P31']",
+    "django__django-11276: facts name exact gold file(s): ['P60']",
+    "django__django-11292: facts name exact gold file(s): ['P42']",
+    "django__django-11299: facts name exact gold file(s): ['P31']",
+    "django__django-11333: facts name exact gold file(s): ['P55']",
+    "django__django-11400: facts name exact gold file(s): ['P34']",
+    "django__django-11433: facts name exact gold file(s): ['P41']",
+    "django__django-11451: facts name exact gold file(s): ['P50']",
+    "django__django-11477: facts name exact gold file(s): ['P55']",
+    "django__django-11490: facts name exact gold file(s): ['P32']",
+    "django__django-11532: facts name exact gold file(s): ['P60']",
+    "django__django-11555: facts name exact gold file(s): ['P32']",
+    "django__django-11734: facts name exact gold file(s): ['P31', 'P34']",
+    "django__django-11740: facts name exact gold file(s): ['P37']",
+    "django__django-11749: facts name exact gold file(s): ['P43']"
+  ],
+  "tasks_full_coverage": 33
+}

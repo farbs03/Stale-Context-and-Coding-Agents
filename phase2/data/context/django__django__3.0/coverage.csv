@@ -1,0 +1,37 @@
+instance_id,difficulty,structure_relevant,structure_irrelevant,impl_api_relevant,impl_api_irrelevant,conventions_relevant,conventions_irrelevant,full_coverage
+django__django-10554,1-4 hours,12,47,11,22,3,34,True
+django__django-10880,<15 min fix,12,47,11,22,3,34,True
+django__django-10914,<15 min fix,0,59,0,33,0,37,False
+django__django-10973,15 min - 1 hour,4,55,2,31,1,36,True
+django__django-10999,<15 min fix,4,55,1,32,3,34,True
+django__django-11066,<15 min fix,0,59,0,33,0,37,False
+django__django-11087,15 min - 1 hour,12,47,11,22,3,34,True
+django__django-11095,15 min - 1 hour,2,57,1,32,1,36,True
+django__django-11099,<15 min fix,4,55,2,31,1,36,True
+django__django-11119,<15 min fix,2,57,1,32,2,35,True
+django__django-11133,<15 min fix,3,56,2,31,1,36,True
+django__django-11138,1-4 hours,4,55,2,31,1,36,True
+django__django-11149,15 min - 1 hour,2,57,1,32,1,36,True
+django__django-11163,<15 min fix,2,57,2,31,1,36,True
+django__django-11179,<15 min fix,12,47,11,22,3,34,True
+django__django-11206,15 min - 1 hour,4,55,1,32,3,34,True
+django__django-11211,15 min - 1 hour,12,47,11,22,3,34,True
+django__django-11239,<15 min fix,4,55,2,31,1,36,True
+django__django-11265,15 min - 1 hour,12,47,11,22,3,34,True
+django__django-11276,15 min - 1 hour,4,55,1,32,3,34,True
+django__django-11292,15 min - 1 hour,3,56,2,31,3,34,True
+django__django-11299,<15 min fix,12,47,11,22,3,34,True
+django__django-11333,15 min - 1 hour,2,57,1,32,2,35,True
+django__django-11400,1-4 hours,14,45,12,21,4,33,True
+django__django-11433,<15 min fix,2,57,2,31,1,36,True
+django__django-11451,<15 min fix,4,55,2,31,1,36,True
+django__django-11477,15 min - 1 hour,2,57,1,32,2,35,True
+django__django-11490,<15 min fix,12,47,11,22,3,34,True
+django__django-11532,15 min - 1 hour,13,46,6,27,10,27,True
+django__django-11551,15 min - 1 hour,2,57,1,32,1,36,True
+django__django-11555,<15 min fix,12,47,11,22,3,34,True
+django__django-11603,<15 min fix,12,47,11,22,3,34,True
+django__django-11728,15 min - 1 hour,0,59,0,33,0,37,False
+django__django-11734,15 min - 1 hour,12,47,11,22,3,34,True
+django__django-11740,15 min - 1 hour,4,55,2,31,3,34,True
+django__django-11749,15 min - 1 hour,3,56,2,31,3,34,True

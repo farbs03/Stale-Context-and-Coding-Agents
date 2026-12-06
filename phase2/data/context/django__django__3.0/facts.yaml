@@ -1,0 +1,214 @@
+# Factual claims in AGENTS.md (same directory), one entry per claim.
+# id, category (Phase 1 content_category), type (PATH/IDENT/CONVENTION/COMMAND/TOOL),
+# value (text exactly as it appears in the file; matched inside backticks, optionally
+# followed by "()", unless match: substring), line_no (filled/checked by
+# `python -m phase2.validate_context <group> [--update-lines]`), checks (all must hold at
+# every base_commit of the group), injectable (default true for the three stale categories;
+# false for umbrella facts that no realistic stale variant would change).
+# Check kinds: {exists: file|dir, path?}  {defined_in: <file>, kind: class|def|assign|any, name?}
+#              {file: <file>, contains: <text>}
+facts:
+  # ---------------------------------------------------------------- header / setup
+  - {id: S01, line_no: 4, category: structure, type: PATH, value: django/, injectable: false, checks: [{exists: dir}]}
+  - {id: S02, line_no: 4, category: structure, type: PATH, value: tests/, injectable: false, checks: [{exists: dir}]}
+  - {id: S03, line_no: 4, category: structure, type: PATH, value: docs/, injectable: false, checks: [{exists: dir}]}
+  - id: B01
+    line_no: 8
+    category: build_run
+    type: COMMAND
+    value: python -m pip install -e .
+    checks: [{exists: file, path: setup.py}]
+  - {id: T01, line_no: 9, category: testing, type: PATH, value: tests/requirements/py3.txt, checks: [{exists: file}]}
+  - id: T02
+    line_no: 10
+    category: testing
+    type: CONVENTION
+    value: The default test settings use SQLite
+    match: substring
+    checks: [{file: tests/test_sqlite.py, contains: django.db.backends.sqlite3}]
+
+  # ---------------------------------------------------------------- running tests
+  - id: T03
+    line_no: 18
+    category: testing
+    type: COMMAND
+    value: python runtests.py basic queries
+    match: substring
+    checks: [{exists: file, path: tests/runtests.py}, {exists: dir, path: tests/basic},
+             {exists: dir, path: tests/queries}]
+  - id: T04
+    line_no: 19
+    category: testing
+    type: COMMAND
+    value: python runtests.py --parallel 1 -v 2 basic
+    match: substring
+    checks: [{file: tests/runtests.py, contains: "'--parallel'"},
+             {file: tests/runtests.py, contains: "'-v', '--verbosity'"}]
+  - id: T05
+    line_no: 21
+    category: testing
+    type: PATH
+    value: tests/runtests.py
+    checks: [{exists: file}]
+  - id: T06
+    line_no: 21
+    category: testing
+    type: PATH
+    value: tests/test_sqlite.py
+    checks: [{exists: file}, {file: tests/runtests.py, contains: test_sqlite}]
+
+  # ---------------------------------------------------------------- project structure
+  - {id: P01, line_no: 28, category: structure, type: PATH, value: django/db/models/, checks: [{exists: dir}]}
+  - {id: P02, line_no: 29, category: structure, type: PATH, value: django/db/models/sql/, checks: [{exists: dir}]}
+  - {id: P03, line_no: 30, category: structure, type: PATH, value: django/db/models/fields/, checks: [{exists: dir}]}
+  - {id: P04, line_no: 30, category: structure, type: PATH, value: django/db/models/fields/related.py, checks: [{exists: file}]}
+  - {id: P05, line_no: 31, category: structure, type: PATH, value: django/db/models/functions/, checks: [{exists: dir}]}
+  - {id: P06, line_no: 32, category: structure, type: PATH, value: django/db/migrations/, checks: [{exists: dir}]}
+  - {id: P07, line_no: 33, category: structure, type: PATH, value: django/db/migrations/operations/, checks: [{exists: dir}]}
+  - {id: P08, line_no: 34, category: structure, type: PATH, value: django/db/backends/, checks: [{exists: dir}]}
+  - {id: P09, line_no: 34, category: structure, type: PATH, value: django/db/backends/base/, checks: [{exists: dir}]}
+  - {id: P10, line_no: 35, category: structure, type: PATH, value: django/forms/, checks: [{exists: dir}]}
+  - {id: P11, line_no: 36, category: structure, type: PATH, value: django/core/management/commands/, checks: [{exists: dir}]}
+  - {id: P12, line_no: 37, category: structure, type: PATH, value: django/core/cache/backends/, checks: [{exists: dir}]}
+  - {id: P13, line_no: 38, category: structure, type: PATH, value: django/core/files/, checks: [{exists: dir}]}
+  - {id: P14, line_no: 39, category: structure, type: PATH, value: django/core/handlers/, checks: [{exists: dir}]}
+  - {id: P15, line_no: 40, category: structure, type: PATH, value: django/http/, checks: [{exists: dir}]}
+  - {id: P16, line_no: 41, category: structure, type: PATH, value: django/middleware/, checks: [{exists: dir}]}
+  - {id: P17, line_no: 42, category: structure, type: PATH, value: django/views/generic/, checks: [{exists: dir}]}
+  - {id: P18, line_no: 43, category: structure, type: PATH, value: django/utils/, checks: [{exists: dir}]}
+  - {id: P19, line_no: 44, category: structure, type: PATH, value: django/contrib/admin/, checks: [{exists: dir}]}
+  - {id: P20, line_no: 45, category: structure, type: PATH, value: django/contrib/auth/, checks: [{exists: dir}]}
+  - {id: P21, line_no: 46, category: structure, type: PATH, value: django/contrib/sessions/backends/, checks: [{exists: dir}]}
+  - {id: P22, line_no: 47, category: structure, type: PATH, value: django/contrib/messages/storage/, checks: [{exists: dir}]}
+  - {id: P23, line_no: 48, category: structure, type: PATH, value: django/contrib/staticfiles/, checks: [{exists: dir}]}
+  - {id: P24, line_no: 49, category: structure, type: PATH, value: django/contrib/gis/, checks: [{exists: dir}]}
+  - {id: P25, line_no: 50, category: structure, type: PATH, value: django/urls/, checks: [{exists: dir}]}
+  - {id: P26, line_no: 51, category: structure, type: PATH, value: django/template/, checks: [{exists: dir}]}
+  - {id: P27, line_no: 52, category: structure, type: PATH, value: django/test/, checks: [{exists: dir}]}
+  - {id: P28, line_no: 53, category: structure, type: PATH, value: docs/releases/, checks: [{exists: dir}]}
+  - id: B02
+    line_no: 36
+    category: build_run
+    type: COMMAND
+    value: django-admin
+    checks: [{exists: file, path: django/bin/django-admin.py},
+             {defined_in: django/core/management/__init__.py, kind: def, name: execute_from_command_line}]
+  - id: B03
+    line_no: 48
+    category: build_run
+    type: COMMAND
+    value: collectstatic
+    checks: [{exists: file, path: django/contrib/staticfiles/management/commands/collectstatic.py}]
+
+  # ---------------------------------------------------------------- key internal APIs: files
+  - {id: P30, line_no: 57, category: structure, type: PATH, value: django/db/models/query.py, checks: [{exists: file}]}
+  - {id: P31, line_no: 58, category: structure, type: PATH, value: django/db/models/sql/query.py, checks: [{exists: file}]}
+  - {id: P32, line_no: 59, category: structure, type: PATH, value: django/db/models/sql/compiler.py, checks: [{exists: file}]}
+  - {id: P33, line_no: 60, category: structure, type: PATH, value: django/db/models/expressions.py, checks: [{exists: file}]}
+  - {id: P34, line_no: 61, category: structure, type: PATH, value: django/db/models/fields/__init__.py, checks: [{exists: file}]}
+  - {id: P35, line_no: 62, category: structure, type: PATH, value: django/db/models/lookups.py, checks: [{exists: file}]}
+  - {id: P36, line_no: 63, category: structure, type: PATH, value: django/db/models/deletion.py, checks: [{exists: file}]}
+  - {id: P37, line_no: 64, category: structure, type: PATH, value: django/db/migrations/autodetector.py, checks: [{exists: file}]}
+  - {id: P38, line_no: 65, category: structure, type: PATH, value: django/db/migrations/writer.py, checks: [{exists: file}]}
+  - {id: P39, line_no: 66, category: structure, type: PATH, value: django/db/backends/base/schema.py, checks: [{exists: file}]}
+  - {id: P40, line_no: 67, category: structure, type: PATH, value: django/db/backends/base/operations.py, checks: [{exists: file}]}
+  - {id: P41, line_no: 68, category: structure, type: PATH, value: django/forms/models.py, checks: [{exists: file}]}
+  - {id: P42, line_no: 69, category: structure, type: PATH, value: django/core/management/base.py, checks: [{exists: file}]}
+  - {id: P43, line_no: 70, category: structure, type: PATH, value: django/core/management/__init__.py, checks: [{exists: file}]}
+  - {id: P44, line_no: 71, category: structure, type: PATH, value: django/core/cache/backends/base.py, checks: [{exists: file}]}
+  - {id: P45, line_no: 72, category: structure, type: PATH, value: django/core/files/storage.py, checks: [{exists: file}]}
+  - {id: P46, line_no: 74, category: structure, type: PATH, value: django/core/handlers/base.py, checks: [{exists: file}]}
+  - {id: P47, line_no: 75, category: structure, type: PATH, value: django/http/response.py, checks: [{exists: file}]}
+  - {id: P48, line_no: 76, category: structure, type: PATH, value: django/http/request.py, checks: [{exists: file}]}
+  - {id: P49, line_no: 77, category: structure, type: PATH, value: django/contrib/sessions/backends/base.py, checks: [{exists: file}]}
+  - {id: P50, line_no: 78, category: structure, type: PATH, value: django/contrib/auth/backends.py, checks: [{exists: file}]}
+  - {id: P51, line_no: 79, category: structure, type: PATH, value: django/contrib/auth/models.py, checks: [{exists: file}]}
+  - {id: P52, line_no: 80, category: structure, type: PATH, value: django/contrib/admin/options.py, checks: [{exists: file}]}
+  - {id: P53, line_no: 81, category: structure, type: PATH, value: django/contrib/messages/storage/base.py, checks: [{exists: file}]}
+  - {id: P54, line_no: 82, category: structure, type: PATH, value: django/views/generic/base.py, checks: [{exists: file}]}
+  - {id: P55, line_no: 83, category: structure, type: PATH, value: django/urls/resolvers.py, checks: [{exists: file}]}
+  - {id: P56, line_no: 84, category: structure, type: PATH, value: django/template/engine.py, checks: [{exists: file}]}
+  - {id: P57, line_no: 96, category: structure, type: PATH, value: django/contrib/auth/hashers.py, checks: [{exists: file}]}
+  - {id: P58, line_no: 103, category: structure, type: PATH, value: django/utils/functional.py, checks: [{exists: file}]}
+  - {id: P59, line_no: 104, category: structure, type: PATH, value: django/utils/deprecation.py, checks: [{exists: file}]}
+
+  # ---------------------------------------------------------------- key internal APIs: identifiers
+  - {id: I01, line_no: 57, category: impl_api, type: IDENT, value: QuerySet, checks: [{defined_in: django/db/models/query.py, kind: class}]}
+  - {id: I02, line_no: 58, category: impl_api, type: IDENT, value: Query, checks: [{defined_in: django/db/models/sql/query.py, kind: class}]}
+  - {id: I03, line_no: 59, category: impl_api, type: IDENT, value: SQLCompiler, checks: [{defined_in: django/db/models/sql/compiler.py, kind: class}]}
+  - {id: I04, line_no: 60, category: impl_api, type: IDENT, value: Func, checks: [{defined_in: django/db/models/expressions.py, kind: class}]}
+  - {id: I05, line_no: 60, category: impl_api, type: IDENT, value: F, checks: [{defined_in: django/db/models/expressions.py, kind: class}]}
+  - {id: I06, line_no: 60, category: impl_api, type: IDENT, value: Value, checks: [{defined_in: django/db/models/expressions.py, kind: class}]}
+  - {id: I07, line_no: 61, category: impl_api, type: IDENT, value: Field, checks: [{defined_in: django/db/models/fields/__init__.py, kind: class}]}
+  - {id: I08, line_no: 62, category: impl_api, type: IDENT, value: Lookup, checks: [{defined_in: django/db/models/lookups.py, kind: class}]}
+  - {id: I09, line_no: 62, category: impl_api, type: IDENT, value: exact, checks: [{file: django/db/models/lookups.py, contains: "lookup_name = 'exact'"}]}
+  - {id: I10, line_no: 62, category: impl_api, type: IDENT, value: icontains, checks: [{file: django/db/models/lookups.py, contains: "lookup_name = 'icontains'"}]}
+  - {id: I11, line_no: 63, category: impl_api, type: IDENT, value: Collector, checks: [{defined_in: django/db/models/deletion.py, kind: class}]}
+  - {id: I12, line_no: 64, category: impl_api, type: IDENT, value: MigrationAutodetector, checks: [{defined_in: django/db/migrations/autodetector.py, kind: class}]}
+  - {id: I13, line_no: 65, category: impl_api, type: IDENT, value: MigrationWriter, checks: [{defined_in: django/db/migrations/writer.py, kind: class}]}
+  - {id: I14, line_no: 66, category: impl_api, type: IDENT, value: BaseDatabaseSchemaEditor, checks: [{defined_in: django/db/backends/base/schema.py, kind: class}]}
+  - {id: I15, line_no: 67, category: impl_api, type: IDENT, value: BaseDatabaseOperations, checks: [{defined_in: django/db/backends/base/operations.py, kind: class}]}
+  - {id: I16, line_no: 68, category: impl_api, type: IDENT, value: BaseModelForm, checks: [{defined_in: django/forms/models.py, kind: class}]}
+  - {id: I17, line_no: 68, category: impl_api, type: IDENT, value: ModelForm, checks: [{defined_in: django/forms/models.py, kind: class}]}
+  - {id: I18, line_no: 69, category: impl_api, type: IDENT, value: BaseCommand, checks: [{defined_in: django/core/management/base.py, kind: class}]}
+  - {id: I19, line_no: 70, category: impl_api, type: IDENT, value: call_command, checks: [{defined_in: django/core/management/__init__.py, kind: def}]}
+  - {id: I20, line_no: 71, category: impl_api, type: IDENT, value: BaseCache, checks: [{defined_in: django/core/cache/backends/base.py, kind: class}]}
+  - {id: I21, line_no: 72, category: impl_api, type: IDENT, value: FileSystemStorage, checks: [{defined_in: django/core/files/storage.py, kind: class}]}
+  - {id: I22, line_no: 74, category: impl_api, type: IDENT, value: BaseHandler, checks: [{defined_in: django/core/handlers/base.py, kind: class}]}
+  - {id: I23, line_no: 75, category: impl_api, type: IDENT, value: HttpResponseBase, checks: [{defined_in: django/http/response.py, kind: class}]}
+  - {id: I24, line_no: 76, category: impl_api, type: IDENT, value: HttpRequest, checks: [{defined_in: django/http/request.py, kind: class}]}
+  - {id: I25, line_no: 77, category: impl_api, type: IDENT, value: SessionBase, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: class}]}
+  - {id: I26, line_no: 78, category: impl_api, type: IDENT, value: ModelBackend, checks: [{defined_in: django/contrib/auth/backends.py, kind: class}]}
+  - {id: I27, line_no: 79, category: impl_api, type: IDENT, value: AbstractUser, checks: [{defined_in: django/contrib/auth/models.py, kind: class}]}
+  - {id: I28, line_no: 80, category: impl_api, type: IDENT, value: ModelAdmin, checks: [{defined_in: django/contrib/admin/options.py, kind: class}]}
+  - {id: I29, line_no: 81, category: impl_api, type: IDENT, value: BaseStorage, checks: [{defined_in: django/contrib/messages/storage/base.py, kind: class}]}
+  - {id: I30, line_no: 82, category: impl_api, type: IDENT, value: TemplateView, checks: [{defined_in: django/views/generic/base.py, kind: class}]}
+  - {id: I31, line_no: 83, category: impl_api, type: IDENT, value: URLResolver, checks: [{defined_in: django/urls/resolvers.py, kind: class}]}
+  - {id: I33, line_no: 73, category: impl_api, type: IDENT, value: format_html, checks: [{defined_in: django/utils/html.py, kind: def}]}
+  - {id: P60, line_no: 73, category: structure, type: PATH, value: django/utils/html.py, checks: [{exists: file}]}
+  - {id: I32, line_no: 84, category: impl_api, type: IDENT, value: Engine, checks: [{defined_in: django/template/engine.py, kind: class}]}
+
+  # ---------------------------------------------------------------- conventions
+  - id: C01
+    line_no: 88
+    category: conventions
+    type: CONVENTION
+    value: max-line-length = 119
+    checks: [{file: setup.cfg, contains: max-line-length = 119}]
+  - {id: C02, line_no: 88, category: tooling_deps, type: PATH, value: setup.cfg, checks: [{exists: file}]}
+  - {id: C03, line_no: 89, category: conventions, type: CONVENTION, value: deconstruct, checks: [{defined_in: django/db/models/fields/__init__.py, kind: def}]}
+  - {id: C04, line_no: 90, category: conventions, type: CONVENTION, value: state_forwards, checks: [{defined_in: django/db/migrations/operations/base.py, kind: def}]}
+  - {id: C05, line_no: 90, category: conventions, type: CONVENTION, value: database_forwards, checks: [{defined_in: django/db/migrations/operations/base.py, kind: def}]}
+  - {id: C06, line_no: 90, category: conventions, type: CONVENTION, value: database_backwards, checks: [{defined_in: django/db/migrations/operations/base.py, kind: def}]}
+  - {id: C07, line_no: 91, category: conventions, type: CONVENTION, value: supports_over_clause, checks: [{defined_in: django/db/backends/base/features.py, kind: assign}]}
+  - {id: C08, line_no: 91, category: conventions, type: CONVENTION, value: skipUnlessDBFeature, checks: [{defined_in: django/test/testcases.py, kind: def}]}
+  - {id: C09, line_no: 92, category: conventions, type: CONVENTION, value: default_error_messages, checks: [{defined_in: django/db/models/fields/__init__.py, kind: assign}]}
+  - {id: C10, line_no: 92, category: conventions, type: CONVENTION, value: ValidationError, checks: [{defined_in: django/core/exceptions.py, kind: class}]}
+  - {id: C11, line_no: 94, category: conventions, type: CONVENTION, value: handle, checks: [{defined_in: django/core/management/base.py, kind: def}]}
+  - {id: C12, line_no: 94, category: conventions, type: CONVENTION, value: self.stdout, checks: [{file: django/core/management/base.py, contains: self.stdout = OutputWrapper}]}
+  - {id: C13, line_no: 95, category: conventions, type: CONVENTION, value: exists, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: def}]}
+  - {id: C14, line_no: 95, category: conventions, type: CONVENTION, value: create, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: def}]}
+  - {id: C15, line_no: 95, category: conventions, type: CONVENTION, value: save, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: def}]}
+  - {id: C16, line_no: 95, category: conventions, type: CONVENTION, value: delete, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: def}]}
+  - {id: C17, line_no: 95, category: conventions, type: CONVENTION, value: load, checks: [{defined_in: django/contrib/sessions/backends/base.py, kind: def}]}
+  - {id: C18, line_no: 96, category: conventions, type: CONVENTION, value: BasePasswordHasher, checks: [{defined_in: django/contrib/auth/hashers.py, kind: class}]}
+  - {id: C19, line_no: 97, category: conventions, type: CONVENTION, value: make_key, checks: [{defined_in: django/core/cache/backends/base.py, kind: def}]}
+  - {id: C20, line_no: 97, category: conventions, type: CONVENTION, value: validate_key, checks: [{defined_in: django/core/cache/backends/base.py, kind: def}]}
+  - {id: C21, line_no: 98, category: conventions, type: CONVENTION, value: get_context_data, checks: [{defined_in: django/views/generic/base.py, kind: def}]}
+  - {id: C22, line_no: 102, category: conventions, type: CONVENTION, value: checks.Error, checks: [{defined_in: django/core/checks/messages.py, kind: class, name: Error}]}
+  - {id: C23, line_no: 102, category: conventions, type: CONVENTION, value: fields.E304, checks: [{file: django/db/models/fields/related.py, contains: "fields.E304"}]}
+  - {id: C24, line_no: 102, category: conventions, type: CONVENTION, value: register, checks: [{defined_in: django/core/checks/registry.py, kind: def}]}
+  - {id: C25, line_no: 103, category: conventions, type: CONVENTION, value: cached_property, checks: [{defined_in: django/utils/functional.py, kind: class}]}
+  - {id: C26, line_no: 104, category: conventions, type: CONVENTION, value: RemovedInDjango40Warning, checks: [{defined_in: django/utils/deprecation.py, kind: class}]}
+  - {id: C27, line_no: 105, category: conventions, type: CONVENTION, value: gettext_lazy, checks: [{defined_in: django/utils/translation/__init__.py, kind: any}]}
+  - {id: C28, line_no: 106, category: conventions, type: CONVENTION, value: SimpleTestCase, checks: [{defined_in: django/test/testcases.py, kind: class}]}
+  - {id: C29, line_no: 106, category: conventions, type: CONVENTION, value: TestCase, checks: [{defined_in: django/test/testcases.py, kind: class}]}
+  - {id: C30, line_no: 107, category: conventions, type: CONVENTION, value: override_settings, checks: [{defined_in: django/test/utils.py, kind: class}]}
+  - {id: C31, line_no: 107, category: conventions, type: CONVENTION, value: isolate_apps, checks: [{defined_in: django/test/utils.py, kind: class}]}
+  - {id: C32, line_no: 108, category: conventions, type: CONVENTION, value: template.Library, checks: [{defined_in: django/template/library.py, kind: class, name: Library}]}
+  - {id: C35, line_no: 99, category: conventions, type: CONVENTION, value: get_urls, checks: [{defined_in: django/contrib/admin/options.py, kind: def}]}
+  - {id: C36, line_no: 100, category: conventions, type: CONVENTION, value: set_cookie, checks: [{defined_in: django/http/response.py, kind: def}]}
+  - {id: C37, line_no: 101, category: conventions, type: CONVENTION, value: path, checks: [{defined_in: django/urls/conf.py, kind: assign}]}
+  - {id: C38, line_no: 101, category: conventions, type: CONVENTION, value: re_path, checks: [{defined_in: django/urls/conf.py, kind: assign}]}
+  - {id: C34, line_no: 93, category: conventions, type: CONVENTION, value: get_context, checks: [{defined_in: django/forms/widgets.py, kind: def}]}
+  - {id: C33, line_no: 108, category: conventions, type: CONVENTION, value: simple_tag, checks: [{defined_in: django/template/library.py, kind: def}]}
