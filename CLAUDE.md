@@ -50,11 +50,13 @@ Data-prep stages run in the Windows `.venv`; agent runs and the SWE-bench harnes
 WSL2 Ubuntu (Docker Desktop with WSL integration). Pins: `requirements.txt` +
 `requirements-phase2.txt`. Model: vLLM on the cluster (`phase2/cluster/vllm_serve.sbatch`),
 reached via `phase2/cluster/tunnel.sh` (run in WSL; `CLUSTER_LOGIN` in `.env`).
+WSL venv: `~/.venvs/stale-p2/bin/python` (created with uv, Python 3.11).
 
 ```
 python -m phase2.tasks            # Stage B: dataset snapshot -> phase2/data/tasks.csv (Windows venv)
 python -m phase2.corpus_profile   # shape of Phase 1 context files -> phase2/data/corpus_profile.json
 python -m phase2.check_env [--skip-endpoint]   # Stage A checks + versions -> phase2/results/env.json (WSL)
+python -m phase2.run --instances <ids|@file> --conditions <c,...> --seeds <s,...>   # agent runs -> phase2/runs/ (WSL)
 ```
 
 API responses are cached gzipped under `data/raw/<namespace>/` (`phase1/github_api.py`);
