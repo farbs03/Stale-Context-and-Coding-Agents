@@ -1,0 +1,2 @@
+instance_id,group_id,condition,seed,status,exit_status,resolved,eval_status,harness_run_id,steps,input_tokens,output_tokens,wall_time_s,active_time_s,interrupted,n_outages,patch_empty,context_hunk_stripped,context_file_edited,vllm_version
+django__django-13023,django__django__3.2,none,0,done,Submitted,True,evaluated,p2_none_s0_20261206-172742,61,881427,10010,315.0,315.0,False,0,False,False,,0.34.0

@@ -210,6 +210,10 @@ phase2:
     model_retry_attempts: 3       # mini-swe-agent's inner retry before the outage wait starts
     container_timeout: "12h"      # Docker container lifetime (mini-swe-agent default 2h)
 
+  eval:                           # SWE-bench harness (phase2.evaluate)
+    harness_workers: 4
+    test_timeout_seconds: 1800    # harness default
+
   env:
     min_python: "3.10"
     min_free_disk_gb: 80

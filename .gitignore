@@ -15,3 +15,4 @@ report
 # Phase 2: per-run trajectories and harness logs (large; results.csv is committed)
 phase2/runs/
 phase2/harness/
+logs/

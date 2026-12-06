@@ -63,6 +63,8 @@ python -m phase2.tasks            # Stage B: dataset snapshot -> phase2/data/tas
 python -m phase2.corpus_profile   # shape of Phase 1 context files -> phase2/data/corpus_profile.json
 python -m phase2.check_env [--skip-endpoint]   # Stage A checks + versions -> phase2/results/env.json (WSL)
 python -m phase2.run --instances <ids|@file> --conditions <c,...> --seeds <s,...>   # agent runs -> phase2/runs/ (WSL)
+python -m phase2.evaluate [--conditions c,...] [--seeds s,...]   # harness verdicts -> runs/*/eval.json, phase2/results/results.csv (WSL)
+bash phase2/cluster/stale_tunnel.sh watch >> logs/tunnel.log 2>&1   # tunnel watcher (WSL; `login` first); start runs only on READY
 ```
 
 API responses are cached gzipped under `data/raw/<namespace>/` (`phase1/github_api.py`);
