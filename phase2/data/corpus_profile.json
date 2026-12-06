@@ -1,0 +1,112 @@
+{
+  "n_files": 119,
+  "n_repos": 119,
+  "lines": {
+    "p25": 73.0,
+    "median": 150.0,
+    "p75": 275.0
+  },
+  "h2_per_file_median": 7.0,
+  "top_h2_headings": [
+    {
+      "heading": "architecture",
+      "files": 19,
+      "share": 0.16
+    },
+    {
+      "heading": "commands",
+      "files": 18,
+      "share": 0.151
+    },
+    {
+      "heading": "project overview",
+      "files": 18,
+      "share": 0.151
+    },
+    {
+      "heading": "testing",
+      "files": 13,
+      "share": 0.109
+    },
+    {
+      "heading": "conventions",
+      "files": 12,
+      "share": 0.101
+    },
+    {
+      "heading": "code style",
+      "files": 9,
+      "share": 0.076
+    },
+    {
+      "heading": "what this is",
+      "files": 6,
+      "share": 0.05
+    },
+    {
+      "heading": "project structure",
+      "files": 6,
+      "share": 0.05
+    },
+    {
+      "heading": "overview",
+      "files": 6,
+      "share": 0.05
+    },
+    {
+      "heading": "project",
+      "files": 5,
+      "share": 0.042
+    },
+    {
+      "heading": "repository structure",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "quick start",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "key files",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "comments",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "layout",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "security",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "versioning",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "configuration",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "workflow",
+      "files": 4,
+      "share": 0.034
+    },
+    {
+      "heading": "ci/cd",
+      "files": 3,
+      "share": 0.025
+    }
+  ]
+}

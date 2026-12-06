@@ -148,3 +148,44 @@ phase1:
       text: "#0b0b0b"
       text_secondary: "#52514e"
       grid: "#e4e3df"
+
+# ----------------------------------------------------------------------------- Phase 2
+phase2:
+  seed: 42
+  paid_api: false            # agent model is self-hosted (vLLM); never call a paid API
+  dataset:
+    name: SWE-bench/SWE-bench_Verified
+    split: test
+  repos: [django/django]
+  n_groups: 2                # largest (repo, version) groups used for the study
+  # A file's "module" is its directory, truncated to this many path components
+  # (top-level dir -> depth); used for task relevance of facts.
+  module_depth: {django: 3, tests: 2, default: 2}
+  conditions: [none, accurate, stale_structure, stale_impl_api, stale_conventions,
+               stale_irrelevant]
+  # Phase 1 top-3 content categories -> fact check types (see DECISIONS.md).
+  stale_categories: {structure: PATH, impl_api: IDENT, conventions: CONVENTION}
+  seeds: [0, 1, 2]
+  calibration_seed: 1000     # calibration runs are excluded from the analysis
+
+  model:
+    # Filled in by the researcher once the vLLM model is chosen (HF id, exact revision).
+    hf_id: null
+    revision: null
+    quantization: null
+    model_name: null         # litellm name, e.g. hosted_vllm/<hf_id>
+    api_base: http://localhost:8000/v1   # SSH tunnel to the cluster vLLM server
+    api_key_env: VLLM_API_KEY
+    temperature: null        # model's recommended default; identical across conditions
+    cost_tracking: ignore_errors
+
+  agent:
+    step_limit: 100
+    max_tokens_per_run: 2000000   # input + output tokens summed over all calls
+    command_timeout_seconds: 60
+    workers: 4
+
+  env:
+    min_python: "3.10"
+    min_free_disk_gb: 80
+    docker_arch: x86_64

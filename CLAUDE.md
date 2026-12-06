@@ -44,6 +44,19 @@ python -m phase1.analyze        # Stage 6: outputs/tables/*.tex, outputs/figures
 python -m pytest -q tests       # run before committing
 ```
 
+## Phase 2 commands
+
+Data-prep stages run in the Windows `.venv`; agent runs and the SWE-bench harness run in
+WSL2 Ubuntu (Docker Desktop with WSL integration). Pins: `requirements.txt` +
+`requirements-phase2.txt`. Model: vLLM on the cluster (`phase2/cluster/vllm_serve.sbatch`),
+reached via `phase2/cluster/tunnel.sh` (run in WSL; `CLUSTER_LOGIN` in `.env`).
+
+```
+python -m phase2.tasks            # Stage B: dataset snapshot -> phase2/data/tasks.csv (Windows venv)
+python -m phase2.corpus_profile   # shape of Phase 1 context files -> phase2/data/corpus_profile.json
+python -m phase2.check_env [--skip-endpoint]   # Stage A checks + versions -> phase2/results/env.json (WSL)
+```
+
 API responses are cached gzipped under `data/raw/<namespace>/` (`phase1/github_api.py`);
 `data/raw/commits/` is gitignored because it holds commit-author emails.
 

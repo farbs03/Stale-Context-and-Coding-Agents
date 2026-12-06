@@ -1,0 +1,8 @@
+{
+  "dataset": "SWE-bench/SWE-bench_Verified",
+  "sha": "78f471bf655a3137b2e8a75af1501690ec009ec3",
+  "files": [
+    "data/test-00000-of-00001.parquet"
+  ],
+  "last_modified": "2026-08-16T04:23:43.000Z"
+}

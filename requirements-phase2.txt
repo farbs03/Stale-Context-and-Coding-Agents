@@ -1,0 +1,3 @@
+# Phase 2 (runs in WSL2 Ubuntu). Install on top of requirements.txt.
+mini-swe-agent==2.4.6
+swebench==5.0.2

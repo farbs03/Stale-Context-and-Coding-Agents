@@ -27,6 +27,10 @@ def phase1_config() -> dict[str, Any]:
     return load_config()["phase1"]
 
 
+def phase2_config() -> dict[str, Any]:
+    return load_config()["phase2"]
+
+
 def load_dotenv(path: Path = ROOT / ".env") -> None:
     """Populate os.environ from KEY=VALUE lines in .env without overriding existing vars."""
     if not path.exists():
