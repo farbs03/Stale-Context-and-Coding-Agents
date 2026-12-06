@@ -1,0 +1,43 @@
+{
+  "group": "django__django__3.2",
+  "lines": 106,
+  "facts": 138,
+  "facts_by_category": {
+    "structure": 62,
+    "impl_api": 33,
+    "conventions": 33,
+    "testing": 6,
+    "build_run": 3,
+    "tooling_deps": 1
+  },
+  "commits_checked": 43,
+  "errors": [],
+  "warnings": [
+    "backticked tokens without a fact: ['_', 'models.py', 'print', 'tests.py']",
+    "django__django-12754: facts name exact gold file(s): ['P37']",
+    "django__django-12965: facts name exact gold file(s): ['P32']",
+    "django__django-13012: facts name exact gold file(s): ['P33']",
+    "django__django-13023: facts name exact gold file(s): ['P34']",
+    "django__django-13028: facts name exact gold file(s): ['P31']",
+    "django__django-13033: facts name exact gold file(s): ['P32']",
+    "django__django-13109: facts name exact gold file(s): ['P04']",
+    "django__django-13112: facts name exact gold file(s): ['P04']",
+    "django__django-13121: facts name exact gold file(s): ['P33', 'P40']",
+    "django__django-13128: facts name exact gold file(s): ['P33']",
+    "django__django-13158: facts name exact gold file(s): ['P31']",
+    "django__django-13195: facts name exact gold file(s): ['P47']",
+    "django__django-13279: facts name exact gold file(s): ['P49']",
+    "django__django-13297: facts name exact gold file(s): ['P54']",
+    "django__django-13315: facts name exact gold file(s): ['P41']",
+    "django__django-13401: facts name exact gold file(s): ['P34']",
+    "django__django-13406: facts name exact gold file(s): ['P30']",
+    "django__django-13417: facts name exact gold file(s): ['P30']",
+    "django__django-13449: facts name exact gold file(s): ['P33']",
+    "django__django-13516: facts name exact gold file(s): ['P42']",
+    "django__django-13590: facts name exact gold file(s): ['P31']",
+    "django__django-13658: facts name exact gold file(s): ['P43']",
+    "django__django-13794: facts name exact gold file(s): ['P58']",
+    "django__django-13810: facts name exact gold file(s): ['P46']"
+  ],
+  "tasks_full_coverage": 43
+}
