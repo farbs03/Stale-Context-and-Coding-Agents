@@ -10,6 +10,10 @@ A run is skipped when its meta.json exists with status "done"; runs that hit an
 infrastructure error (model endpoint unreachable, Docker failure) get status
 "infra_error" and are retried on the next invocation, never counted as unresolved.
 
+Server restarts (phase2/endpoint.py): new runs start only while the endpoint answers; a
+run whose server disappears mid-run waits for it (up to agent.outage_max_wait_minutes) and
+resends the same request. Outages are listed in meta.json and excluded from active_time_s.
+
 Usage (WSL): python -m phase2.run --instances django__django-13023,... \
                  --conditions none,accurate --seeds 0 [--workers 4]
 """
@@ -32,10 +36,11 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import requests
 import yaml
 
 from phase1.config import ROOT, load_dotenv, phase2_config
+from phase2.endpoint import (EndpointOutage, endpoint_ok, make_model_class, server_version,
+                             wait_for_endpoint)
 
 P2 = ROOT / "phase2"
 RUNS = P2 / "runs"
@@ -54,7 +59,8 @@ CONTEXT_BLOCK = (
 
 INFRA_EXCEPTIONS = {"APIConnectionError", "ServiceUnavailableError", "InternalServerError",
                     "Timeout", "APITimeoutError", "CalledProcessError", "TimeoutExpired",
-                    "BadGatewayError"}
+                    "BadGatewayError", "EndpointOutage"}
+CONTEXT_WINDOW_EXIT = "ContextWindowExceeded"
 
 _DIFF_SPLIT = re.compile(r"(?m)^(?=diff --git )")
 
@@ -95,6 +101,21 @@ def context_path(instance_id: str, group_id: str, condition: str) -> Path | None
     return VARIANTS_DIR / instance_id / f"{condition}.md"
 
 
+def normalize_exit(exit_status: str | None, error: str | None) -> str | None:
+    """Map 'prompt longer than the server's max_model_len' to one agent-outcome label.
+
+    vLLM rejects such a request with HTTP 400; litellm raises ContextWindowExceededError or
+    a plain BadRequestError depending on the message. Either way the agent ran out of context
+    (counted as unresolved), not an infrastructure failure.
+    """
+    if exit_status == "ContextWindowExceededError":
+        return CONTEXT_WINDOW_EXIT
+    if exit_status == "BadRequestError" and error and re.search(
+            r"context length|max_model_len|maximum context", error, re.I):
+        return CONTEXT_WINDOW_EXIT
+    return exit_status
+
+
 def write_context_command(text: str) -> str:
     b64 = base64.b64encode(text.encode("utf-8")).decode("ascii")
     return (f"echo {b64} | base64 -d > /testbed/{CONTEXT_FILENAME} && "
@@ -120,6 +141,8 @@ def build_agent_config(cfg: dict[str, Any]) -> dict[str, Any]:
     base["agent"]["step_limit"] = cfg["agent"]["step_limit"]
     base["agent"]["cost_limit"] = 0          # cost is 0 for a self-hosted model; tokens cap instead
     base["environment"]["timeout"] = cfg["agent"]["command_timeout_seconds"]
+    # The container must outlive server outages the run waits through (default is 2h).
+    base["environment"]["container_timeout"] = cfg["agent"]["container_timeout"]
     m = cfg["model"]
     base["model"]["model_name"] = m["model_name"]
     base["model"]["cost_tracking"] = m["cost_tracking"]
@@ -148,17 +171,6 @@ def make_agent_class(max_tokens: int):
     return TokenCappedAgent
 
 
-def endpoint_ok(cfg: dict[str, Any]) -> bool:
-    m = cfg["model"]
-    key = os.environ.get(m["api_key_env"], "")
-    try:
-        r = requests.get(m["api_base"].rstrip("/") + "/models", timeout=15,
-                         headers={"Authorization": f"Bearer {key}"} if key else {})
-        return r.status_code == 200 and m["hf_id"] in [x["id"] for x in r.json().get("data", [])]
-    except requests.RequestException:
-        return False
-
-
 def versions() -> dict[str, str]:
     out = {"python": platform.python_version()}
     for p in ("mini-swe-agent", "swebench", "litellm"):
@@ -172,10 +184,17 @@ def versions() -> dict[str, str]:
 # ------------------------------------------------------------------ one run
 def run_one(instance: dict, group_id: str, condition: str, seed: int,
             cfg: dict[str, Any], agent_cfg: dict[str, Any]) -> dict[str, Any]:
-    from minisweagent.models import get_model
     from minisweagent.run.benchmarks.swebench import get_sb_environment
 
     iid = instance["instance_id"]
+    max_wait_s = 60 * cfg["agent"]["outage_max_wait_minutes"]
+    # Start new runs only while the server answers (not during a chain restart).
+    try:
+        pre_wait_s = wait_for_endpoint(lambda: endpoint_ok(cfg), max_wait_s)
+    except EndpointOutage as e:  # nothing started; leave no run dir, report as infra error
+        return {"instance_id": iid, "condition": condition, "seed": seed, "status": "infra_error",
+                "exit_status": "EndpointOutage", "error": str(e), "steps": 0,
+                "input_tokens": 0, "output_tokens": 0, "wall_time_s": 0.0, "outages": []}
     d = run_dir(condition, seed, iid)
     d.mkdir(parents=True, exist_ok=True)
     cpath = context_path(iid, group_id, condition)
@@ -190,13 +209,15 @@ def run_one(instance: dict, group_id: str, condition: str, seed: int,
         "step_limit": cfg["agent"]["step_limit"],
         "max_tokens_per_run": cfg["agent"]["max_tokens_per_run"],
         "versions": versions(),
+        "vllm_version": server_version(cfg),
+        "waited_for_endpoint_before_start_s": round(pre_wait_s, 1),
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     agent_conf = json.loads(json.dumps(agent_cfg))
     agent_conf["model"]["model_kwargs"]["seed"] = seed
     agent_conf["agent"]["output_path"] = d / "traj.json"
     t0 = time.time()
-    env = agent = None
+    env = agent = model = None
     exit_status, submission, error = None, "", None
     try:
         env = get_sb_environment(agent_conf, instance)
@@ -204,7 +225,8 @@ def run_one(instance: dict, group_id: str, condition: str, seed: int,
             out = env.execute({"command": write_context_command(context)})
             if out["returncode"] != 0:
                 raise RuntimeError(f"writing {CONTEXT_FILENAME} failed: {out['output'][:300]}")
-        model = get_model(config=agent_conf["model"])
+        model_cls = make_model_class(lambda: endpoint_ok(cfg), max_wait_s)
+        model = model_cls(**agent_conf["model"])
         agent = make_agent_class(cfg["agent"]["max_tokens_per_run"])(
             model, env, **agent_conf["agent"])
         info = agent.run(instance["problem_statement"], context=context)
@@ -220,9 +242,15 @@ def run_one(instance: dict, group_id: str, condition: str, seed: int,
     patch, stripped = strip_context_hunks(submission)
     messages = agent.messages if agent else []
     inp, outp = usage_totals(messages)
+    outages = getattr(model, "outages", []) if model else []
+    wall = time.time() - t0
+    exit_status = normalize_exit(exit_status, error)
     meta.update({
         "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "wall_time_s": round(time.time() - t0, 1),
+        "wall_time_s": round(wall, 1),
+        # wall time minus time spent waiting for the server to come back
+        "active_time_s": round(wall - sum(o["wait_s"] for o in outages), 1),
+        "interrupted": bool(outages), "outages": outages,
         "steps": agent.n_calls if agent else 0,
         "input_tokens": inp, "output_tokens": outp,
         "exit_status": exit_status, "error": error,
@@ -294,8 +322,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not endpoint_ok(cfg):
         raise SystemExit("model endpoint not reachable or wrong model; run phase2.check_env")
+    # mini-swe-agent's inner retry (default 10 attempts, ~6 min) only delays outage detection;
+    # phase2.endpoint does the long wait.
+    os.environ["MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"] = str(cfg["agent"]["model_retry_attempts"])
     agent_cfg = build_agent_config(cfg)
     workers = args.workers or cfg["agent"]["workers"]
+    if workers > cfg["model"]["server"]["max_num_seqs"]:
+        raise SystemExit(f"workers={workers} exceeds the server's max_num_seqs; "
+                         "extra requests would only queue on the server")
     n_infra = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futs = {pool.submit(run_one, instances[i], groups[i], c, s, cfg, agent_cfg): (i, c, s)
@@ -304,9 +338,12 @@ def main(argv: list[str] | None = None) -> int:
             i, c, s = futs[fut]
             meta = fut.result()
             n_infra += meta["status"] == "infra_error"
+            n_out = len(meta["outages"])
             print(f"[{k}/{len(jobs)}] {i} {c} s{s}: {meta['exit_status']} "
                   f"steps={meta['steps']} tok={meta['input_tokens']}+{meta['output_tokens']} "
-                  f"{meta['wall_time_s']}s{' INFRA_ERROR' if meta['status'] != 'done' else ''}")
+                  f"{meta['wall_time_s']}s"
+                  + (f" outages={n_out}" if n_out else "")
+                  + (" INFRA_ERROR" if meta["status"] != "done" else ""))
     if n_infra:
         print(f"{n_infra} runs hit infrastructure errors; re-run the same command to retry them")
     return 1 if n_infra else 0

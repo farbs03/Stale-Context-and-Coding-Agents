@@ -187,18 +187,28 @@ phase2:
         repetition_penalty: 1.0
         chat_template_kwargs: {enable_thinking: false}
     cost_tracking: ignore_errors
-    server:                  # what vllm_serve.sbatch must be started with (cluster side)
+    server:                  # as reported by the cluster setup (phase2/cluster/LAPTOP_HANDOFF.md)
       vllm_min_version: "0.19.0"
+      vllm_version_observed: "0.34.0"   # each run also records GET /version in meta.json
       tool_call_parser: qwen3_coder
-      extra_args: "--reasoning-parser qwen3 --language-model-only"
+      # --kv-cache-dtype fp8 added on the cluster: without it ~1 full-length request fit
+      # in KV cache; with it ~3.45 (DECISIONS.md). Same for every condition.
+      extra_args: "--reasoning-parser qwen3 --language-model-only --kv-cache-dtype fp8"
+      gpu_memory_utilization: 0.95
       max_model_len: 65536
       max_num_seqs: 4
+      scheduling: "chain of ~4 h Slurm standby jobs; restarts (possibly on a new node) every ~4 h"
 
   agent:
     step_limit: 100
     max_tokens_per_run: 2000000   # input + output tokens summed over all calls
     command_timeout_seconds: 60
-    workers: 4
+    workers: 4                    # must not exceed model.server.max_num_seqs
+    # Server restarts (phase2/endpoint.py): a run waits up to this long for the endpoint to
+    # return, then ends as infra_error (re-run later). Covers restart + standby queue wait.
+    outage_max_wait_minutes: 180
+    model_retry_attempts: 3       # mini-swe-agent's inner retry before the outage wait starts
+    container_timeout: "12h"      # Docker container lifetime (mini-swe-agent default 2h)
 
   env:
     min_python: "3.10"

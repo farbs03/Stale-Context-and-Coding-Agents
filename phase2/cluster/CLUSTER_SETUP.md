@@ -251,8 +251,9 @@ sbatch --account=<acct> --partition=<a100-partition> vllm_serve.sbatch   # 24 h
 ```
 
 When it shows "Application startup complete", tell the researcher. On the laptop, they
-run `bash phase2/cluster/tunnel.sh` in WSL. It reads `~/.stale-p2/vllm_node` over SSH to
-find the node.
+run the tunnel watcher in WSL. It reads `~/.stale-p2/vllm_node` over SSH to find the node.
+(Superseded after setup: the server now runs as a standby-job chain and the laptop uses
+`phase2/cluster/stale_tunnel.sh`; see `LAPTOP_HANDOFF.md`.)
 
 When the job ends, resubmit the same command. The node may change; rerunning the tunnel
 handles that, and the laptop runs are resumable.

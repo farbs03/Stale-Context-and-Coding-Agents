@@ -1,6 +1,10 @@
 #!/bin/bash
 # Serve the Phase 2 agent model with vLLM on one A100 (40 GB).
 #
+# NOTE: original single 24 h job template. The server actually running is a self-requeueing
+# chain of 4 h standby jobs with GPU_MEM_UTIL=0.95 and --kv-cache-dtype fp8 (set up on the
+# cluster; see LAPTOP_HANDOFF.md and config.yaml phase2.model.server).
+#
 # Submit from a cluster login node (account/partition stay off git):
 #   sbatch --account=<acct> --partition=<gpu-partition> phase2/cluster/vllm_serve.sbatch
 #

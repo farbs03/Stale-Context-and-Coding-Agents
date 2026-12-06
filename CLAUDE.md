@@ -48,9 +48,14 @@ python -m pytest -q tests       # run before committing
 
 Data-prep stages run in the Windows `.venv`; agent runs and the SWE-bench harness run in
 WSL2 Ubuntu (Docker Desktop with WSL integration). Pins: `requirements.txt` +
-`requirements-phase2.txt`. Model: vLLM on the cluster (`phase2/cluster/vllm_serve.sbatch`),
-reached via `phase2/cluster/tunnel.sh` (run in WSL; `CLUSTER_LOGIN` in `.env`).
-Cluster-side setup handoff: `phase2/cluster/CLUSTER_SETUP.md`.
+`requirements-phase2.txt`. Model: vLLM on the cluster, run as a chain of ~4 h Slurm
+standby jobs that restart (possibly on a new node) every ~4 h. The laptop reaches it through
+the watcher `phase2/cluster/stale_tunnel.sh` (run in WSL with `bash`; `CLUSTER_LOGIN` and
+`VLLM_API_KEY` in `.env`; `login` once interactively, then `watch`). Runs wait out restarts
+(`phase2/endpoint.py`). Handoffs: `phase2/cluster/CLUSTER_SETUP.md` (cluster side, done),
+`phase2/cluster/LAPTOP_HANDOFF.md` (laptop side). Never modify Slurm jobs or `~/.stale-p2/`
+on the cluster from here. `phase2/cluster/vllm_serve.sbatch` is the original single-job
+template; the running chain differs (see LAPTOP_HANDOFF.md, `config.yaml` model.server).
 WSL venv: `~/.venvs/stale-p2/bin/python` (created with uv, Python 3.11).
 
 ```
