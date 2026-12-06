@@ -50,6 +50,7 @@ Data-prep stages run in the Windows `.venv`; agent runs and the SWE-bench harnes
 WSL2 Ubuntu (Docker Desktop with WSL integration). Pins: `requirements.txt` +
 `requirements-phase2.txt`. Model: vLLM on the cluster (`phase2/cluster/vllm_serve.sbatch`),
 reached via `phase2/cluster/tunnel.sh` (run in WSL; `CLUSTER_LOGIN` in `.env`).
+Cluster-side setup handoff: `phase2/cluster/CLUSTER_SETUP.md`.
 WSL venv: `~/.venvs/stale-p2/bin/python` (created with uv, Python 3.11).
 
 ```

@@ -169,15 +169,30 @@ phase2:
   calibration_seed: 1000     # calibration runs are excluded from the analysis
 
   model:
-    # Filled in by the researcher once the vLLM model is chosen (HF id, exact revision).
-    hf_id: null
-    revision: null
-    quantization: null
-    model_name: null         # litellm name, e.g. hosted_vllm/<hf_id>
+    # Chosen 2026-12-06 (DECISIONS.md): official FP8 checkpoint, thinking disabled.
+    hf_id: Qwen/Qwen3.6-27B-FP8
+    revision: a56219b8202864dc6d3e565be5ff1eea01f54cb4   # HF commit, lastModified 2026-11-07
+    quantization: "fp8 block-wise e4m3 [128,128] (official Qwen checkpoint)"
+    model_name: hosted_vllm/Qwen/Qwen3.6-27B-FP8
     api_base: http://localhost:8000/v1   # SSH tunnel to the cluster vLLM server
     api_key_env: VLLM_API_KEY
-    temperature: null        # model's recommended default; identical across conditions
+    # Model card's non-thinking sampling preset; identical across conditions.
+    temperature: 0.7
+    model_kwargs:
+      top_p: 0.8
+      presence_penalty: 1.5
+      extra_body:            # vLLM-specific sampling params and chat-template switch
+        top_k: 20
+        min_p: 0.0
+        repetition_penalty: 1.0
+        chat_template_kwargs: {enable_thinking: false}
     cost_tracking: ignore_errors
+    server:                  # what vllm_serve.sbatch must be started with (cluster side)
+      vllm_min_version: "0.19.0"
+      tool_call_parser: qwen3_coder
+      extra_args: "--reasoning-parser qwen3 --language-model-only"
+      max_model_len: 65536
+      max_num_seqs: 4
 
   agent:
     step_limit: 100

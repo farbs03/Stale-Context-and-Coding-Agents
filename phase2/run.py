@@ -128,6 +128,7 @@ def build_agent_config(cfg: dict[str, Any]) -> dict[str, Any]:
         "api_base": m["api_base"],
         "api_key": os.environ.get(m["api_key_env"], "EMPTY"),
         "temperature": m["temperature"],
+        **(m.get("model_kwargs") or {}),
     }
     return base
 
@@ -185,7 +186,7 @@ def run_one(instance: dict, group_id: str, condition: str, seed: int,
         "context_path": str(cpath.relative_to(ROOT)).replace("\\", "/") if cpath else None,
         "context_sha256": hashlib.sha256(context.encode()).hexdigest() if context else None,
         "model": {k: m.get(k) for k in ("hf_id", "revision", "quantization", "model_name",
-                                        "temperature")},
+                                        "temperature", "model_kwargs")},
         "step_limit": cfg["agent"]["step_limit"],
         "max_tokens_per_run": cfg["agent"]["max_tokens_per_run"],
         "versions": versions(),

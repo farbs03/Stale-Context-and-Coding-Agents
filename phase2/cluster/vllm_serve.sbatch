@@ -4,14 +4,17 @@
 # Submit from a cluster login node (account/partition stay off git):
 #   sbatch --account=<acct> --partition=<gpu-partition> phase2/cluster/vllm_serve.sbatch
 #
-# Required environment (export before sbatch, or put in ~/.stale-p2/env):
+# Required environment (put in ~/.stale-p2/env, chmod 600):
 #   MODEL          HF model id (must match config.yaml phase2.model.hf_id)
 #   REVISION       exact HF commit sha (phase2.model.revision)
-#   VLLM_VENV      path to a venv/conda env with vllm installed
+#   VLLM_VENV      path to a venv with vllm installed
 #   VLLM_API_KEY   shared secret; the port is reachable by other cluster users
-#   TOOL_CALL_PARSER  vLLM tool parser matching the model (e.g. hermes, qwen3_coder,
-#                  mistral); mini-swe-agent 2.x issues bash commands as tool calls
-# Optional: MAX_MODEL_LEN (65536), PORT (8000), HF_HOME (default $SCRATCH/hf or ~/hf)
+#   TOOL_CALL_PARSER  vLLM tool parser matching the model (Qwen3.6: qwen3_coder);
+#                  mini-swe-agent 2.x issues bash commands as tool calls
+# Optional: MAX_MODEL_LEN (65536), MAX_NUM_SEQS (4), GPU_MEM_UTIL (0.92), PORT (8000),
+#           HF_HOME (default $SCRATCH/hf or ~/hf), HF_HUB_OFFLINE (1 if compute nodes
+#           have no internet and the weights are pre-downloaded), EXTRA_ARGS (extra
+#           `vllm serve` flags; Qwen3.6: "--reasoning-parser qwen3 --language-model-only")
 #
 #SBATCH --job-name=stale-p2-vllm
 #SBATCH --gres=gpu:1
@@ -25,7 +28,10 @@ set -euo pipefail
 : "${MODEL:?set MODEL}" "${REVISION:?set REVISION}" "${VLLM_VENV:?set VLLM_VENV}"
 : "${VLLM_API_KEY:?set VLLM_API_KEY}" "${TOOL_CALL_PARSER:?set TOOL_CALL_PARSER}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-65536}"
+MAX_NUM_SEQS="${MAX_NUM_SEQS:-4}"
+GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.92}"
 PORT="${PORT:-8000}"
+read -r -a EXTRA <<< "${EXTRA_ARGS:-}"
 export HF_HOME="${HF_HOME:-${SCRATCH:-$HOME}/hf}"
 
 source "$VLLM_VENV/bin/activate"
@@ -39,7 +45,9 @@ python -c "import vllm; print('vllm', vllm.__version__)"
 exec vllm serve "$MODEL" \
   --revision "$REVISION" \
   --max-model-len "$MAX_MODEL_LEN" \
-  --max-num-seqs 4 \
+  --max-num-seqs "$MAX_NUM_SEQS" \
+  --gpu-memory-utilization "$GPU_MEM_UTIL" \
   --enable-auto-tool-choice --tool-call-parser "$TOOL_CALL_PARSER" \
   --host 0.0.0.0 --port "$PORT" \
-  --api-key "$VLLM_API_KEY"
+  --api-key "$VLLM_API_KEY" \
+  "${EXTRA[@]}"
