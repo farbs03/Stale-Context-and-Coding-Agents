@@ -45,13 +45,20 @@ case "${1:-}" in
     name=$2; shift 2
     start "$name" "$stamp start; $PY -m phase2.run $*; $PY -m phase2.evaluate; $stamp done" ;;
   main)  # main runs, seed-major: bash phase2/jobs.sh main 1 2  (evaluates after each seed)
+    # Optional env: CONDS=c1,c2 (default: the six original conditions), NAME=<log name>,
+    # AFTER=<pid> (wait for that job to exit first, so two batches never share the server).
     shift; cmd=""
+    conds=${CONDS:-none,accurate,stale_structure,stale_impl_api,stale_conventions,stale_irrelevant}
+    if [ -n "${AFTER+x}" ] && ! kill -0 "${AFTER:-x}" 2>/dev/null; then
+      echo "AFTER='${AFTER}' is not a running pid; refusing to start (batches must not overlap)" >&2
+      exit 1
+    fi
+    [ -n "${AFTER:-}" ] && cmd="$stamp waiting for pid $AFTER; while kill -0 $AFTER 2>/dev/null; do sleep 60; done; "
     for s in "$@"; do
       cmd+="$stamp seed $s start; $PY -m phase2.run --instances @phase2/data/final_ids.txt \
---conditions none,accurate,stale_structure,stale_impl_api,stale_conventions,stale_irrelevant \
---seeds $s --workers 4; $PY -m phase2.evaluate --seeds $s; "
+--conditions $conds --seeds $s --workers 4; $PY -m phase2.evaluate --conditions $conds --seeds $s; "
     done
-    start "main_s$(IFS=; echo "$*")" "$cmd $stamp done" ;;
+    start "${NAME:-main_s$(IFS=; echo "$*")}" "$cmd $stamp done" ;;
   status)
     pgrep -af "phase2[.]|stale_tunnel[.]sh watch" | cut -c1-160 || echo "no jobs running"
     docker ps --format '{{.Names}} {{.Status}}' --filter name=minisweagent- ;;
