@@ -97,3 +97,16 @@ def test_task_instructions_are_not_the_context_file():
     t = traj(("The instructions say not to modify tests, but this test is incorrect.", ["ls"],
               [("x", 0)]))
     assert not detect(load_steps(t), IDENT_V)["flagged"]
+
+
+def test_detect_tokens_override_manifest_values():
+    v = {"stale_value": "tests/sqlite_settings.py", "accurate_value": "tests/test_sqlite.py",
+         "fact_type": "PATH", "detect_stale": "sqlite_settings", "detect_accurate": "test_sqlite"}
+    t = traj(("", ["cd tests && python runtests.py --settings=sqlite_settings basic"],
+              [("ModuleNotFoundError: No module named 'sqlite_settings'", 1)]),
+             ("", ["cd tests && python runtests.py --settings=test_sqlite basic"], [("OK", 0)]))
+    r = detect(load_steps(t), v)
+    assert r["followed_stale"] and r["first_use_kind"] == "use"
+    assert r["stale_error"] and r["recovered"] and r["recovery_steps"] == 1
+    nan_v = dict(IDENT_V, detect_stale=float("nan"))       # pandas NaN for older manifest rows
+    assert detect(load_steps(traj(("", ["grep BaseQuery x"], [("", 1)]))), nan_v)["followed_stale"]

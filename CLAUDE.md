@@ -66,6 +66,7 @@ python -m phase2.check_env [--skip-endpoint]   # Stage A checks + versions -> ph
 python -m phase2.run --instances <ids|@file> --conditions <c,...> --seeds <s,...>   # agent runs -> phase2/runs/ (WSL)
 python -m phase2.evaluate [--conditions c,...] [--seeds s,...]   # harness verdicts -> runs/*/eval.json, phase2/results/results.csv (WSL)
 python -m phase2.inject [--groups g,...]   # Stage D: stale variants -> phase2/data/variants/ + manifest.jsonl (Windows venv)
+python -m phase2.inject_testing   # Stage D addendum: stale_testing variants (appends to manifest.jsonl)
 python -m phase2.select_tasks     # final <=40 tasks -> phase2/data/final_ids.txt, final_tasks.csv (Windows venv)
 python -m phase2.detectors         # Stage F (heuristic): per-run behaviour columns -> phase2/results/detectors.csv
 python -m phase2.validate_detectors [--n 30]   # Stage F: review cards -> phase2/results/detector_cards/ + detector_labels.csv (never overwrites labels)

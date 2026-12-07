@@ -162,7 +162,7 @@ phase2:
   # (top-level dir -> depth); used for task relevance of facts.
   module_depth: {django: 3, tests: 2, default: 2}
   conditions: [none, accurate, stale_structure, stale_impl_api, stale_conventions,
-               stale_irrelevant]
+               stale_irrelevant, stale_testing]   # stale_testing: addendum, phase2.inject_testing
   # Phase 1 top-3 content categories -> fact check types (see DECISIONS.md).
   stale_categories: {structure: PATH, impl_api: IDENT, conventions: CONVENTION}
   seeds: [0, 1, 2]

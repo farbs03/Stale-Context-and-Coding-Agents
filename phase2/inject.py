@@ -416,8 +416,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     tmeta = json.loads((P2 / "data" / "tasks_meta.json").read_text(encoding="utf-8"))
     groups = args.groups.split(",") if args.groups else tmeta["pool_groups"]
-    stale_conds = [c for c in cfg["conditions"] if c.startswith("stale_")]
     cat_of = {f"stale_{c}": c for c in cfg["stale_categories"]}
+    # Only the conditions this engine owns; addenda (phase2.inject_testing) keep their rows.
+    stale_conds = [c for c in cfg["conditions"] if c in cat_of or c == "stale_irrelevant"]
+    mpath = VARIANTS / "manifest.jsonl"
+    foreign = [r for r in (json.loads(x) for x in mpath.read_text(encoding="utf-8").splitlines()
+                           if x) if r["condition"] not in stale_conds] if mpath.exists() else []
     excludes = load_config()["phase1"]["drift"]["ident_grep_excludes"]
     sheet = pd.read_csv(CODING_SHEET)
     smoke_path = VARIANTS / "manifest_smoke.jsonl"
@@ -484,8 +488,7 @@ def main(argv: list[str] | None = None) -> int:
                                              for m in manifest if m["instance_id"] == iid), flush=True)
         finally:
             engine.close()
-    (VARIANTS / "manifest.jsonl").write_text("".join(json.dumps(m) + "\n" for m in manifest),
-                                             encoding="utf-8")
+    mpath.write_text("".join(json.dumps(m) + "\n" for m in manifest + foreign), encoding="utf-8")
     df = pd.DataFrame(manifest)
     print(f"\n{len(df)} variants for {df.instance_id.nunique() if len(df) else 0} tasks; "
           f"problems: {len(problems)}")

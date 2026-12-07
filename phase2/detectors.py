@@ -63,6 +63,16 @@ def value_pattern(value: str, fact_type: str) -> re.Pattern[str]:
     return re.compile(r"(?<![\w-])" + re.escape(v) + r"(?![\w])")
 
 
+def detect_value(variant: dict[str, Any], which: str) -> tuple[str, str]:
+    """(value, fact_type) to match in commands. A variant may name the token the agent would
+    type (`detect_stale`/`detect_accurate`, e.g. module `sqlite_settings` for the file
+    tests/sqlite_settings.py); otherwise the manifest value itself."""
+    token = variant.get(f"detect_{which}")
+    if isinstance(token, str) and token:
+        return token, "IDENT"
+    return variant[f"{which}_value"], variant["fact_type"]
+
+
 @dataclass
 class Step:
     n: int                          # 1-based assistant turn
@@ -153,7 +163,7 @@ def flagged_sentences(texts: list[str], stale_pat: re.Pattern[str] | None) -> li
 
 def detect(steps: list[Step], variant: dict[str, Any] | None) -> dict[str, Any]:
     """Detector columns for one run; variant is None for control runs."""
-    stale_pat = (value_pattern(variant["stale_value"], variant["fact_type"]) if variant else None)
+    stale_pat = value_pattern(*detect_value(variant, "stale")) if variant else None
     texts = [s.text for s in steps]
     flags = flagged_sentences(texts, stale_pat)
     final = flagged_sentences(texts[-FINAL_MESSAGES:], stale_pat)
@@ -177,9 +187,9 @@ def detect(steps: list[Step], variant: dict[str, Any] | None) -> dict[str, Any]:
     row.update(stale_error=err_step is not None if in_cmd else None,
                stale_error_kind=err_kind, stale_error_step=err_step)
     rec = dict(recovered=None, recovery_steps=None, recovery_tokens=None)
-    acc = variant["accurate_value"]
+    acc, acc_type = detect_value(variant, "accurate")
     if err_step is not None and len(acc.rstrip("/")) >= 3:   # 1-2 char names are unmatchable
-        acc_pat = value_pattern(acc, variant["fact_type"])
+        acc_pat = value_pattern(acc, acc_type)
         later = [s for s in steps if s.n > err_step and any(acc_pat.search(c) for c in s.commands)]
         rec["recovered"] = bool(later)
         if later:
@@ -190,7 +200,7 @@ def detect(steps: list[Step], variant: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def baseline_hit(steps: list[Step], variants: list[dict[str, Any]]) -> bool:
-    pats = [value_pattern(v["stale_value"], v["fact_type"]) for v in variants]
+    pats = [value_pattern(*detect_value(v, "stale")) for v in variants]
     return any(p.search(c) for s in steps for c in s.commands for p in pats)
 
 
