@@ -39,6 +39,9 @@ ssh_m() { ssh "${SSH_OPTS[@]}" -o BatchMode=yes "$CLUSTER_LOGIN" "$@"; }
 master_up() { ssh "${SSH_OPTS[@]}" -O check "$CLUSTER_LOGIN" >/dev/null 2>&1; }
 start_master() {  # $1 = "batch" for a non-interactive attempt
   local extra=(); [ "${1:-}" = batch ] && extra=(-o BatchMode=yes -o ConnectTimeout=15)
+  # A socket left behind by a dead master (e.g. after `wsl --shutdown`) makes ssh skip
+  # multiplexing silently; remove it (only called when master_up has just failed).
+  rm -f "${CTL%%%C}"* 2>/dev/null
   ssh "${SSH_OPTS[@]}" "${extra[@]}" -o ControlMaster=yes -o ControlPersist=yes \
       -o ExitOnForwardFailure=no -fN "$CLUSTER_LOGIN"
 }

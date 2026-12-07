@@ -15,7 +15,15 @@ mkdir -p logs
 start() {  # $1 = log name, rest = shell command
   local name=$1; shift
   setsid nohup bash -c "$*" >> "logs/$name.log" 2>&1 < /dev/null &
-  echo "$name started (pid $!), log: logs/$name.log"
+  local pid=$!
+  # Give the child time to leave this session: if `wsl.exe ... jobs.sh` returns first, WSL
+  # kills it (observed 2026-12-06). Then confirm it is alive.
+  sleep 2
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "$name started (pid $pid), log: logs/$name.log"
+  else
+    echo "$name FAILED to start; see logs/$name.log" >&2; return 1
+  fi
 }
 stamp='echo "$(date "+%F %T")"'
 
