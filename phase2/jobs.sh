@@ -5,6 +5,7 @@
 #   bash phase2/jobs.sh watcher                  # tunnel watcher (run `stale_tunnel.sh login` first)
 #   bash phase2/jobs.sh pilot                    # calibration (resumes), then the smoke test
 #   bash phase2/jobs.sh run <name> <run args>    # any phase2.run batch, then phase2.evaluate
+#   bash phase2/jobs.sh main <seed> [<seed> ...]  # main runs on final_ids.txt, all 6 conditions, seed-major
 #   bash phase2/jobs.sh status                   # running jobs + agent containers
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -43,9 +44,17 @@ case "${1:-}" in
   run)
     name=$2; shift 2
     start "$name" "$stamp start; $PY -m phase2.run $*; $PY -m phase2.evaluate; $stamp done" ;;
+  main)  # main runs, seed-major: bash phase2/jobs.sh main 1 2  (evaluates after each seed)
+    shift; cmd=""
+    for s in "$@"; do
+      cmd+="$stamp seed $s start; $PY -m phase2.run --instances @phase2/data/final_ids.txt \
+--conditions none,accurate,stale_structure,stale_impl_api,stale_conventions,stale_irrelevant \
+--seeds $s --workers 4; $PY -m phase2.evaluate --seeds $s; "
+    done
+    start "main_s$(IFS=; echo "$*")" "$cmd $stamp done" ;;
   status)
     pgrep -af "phase2[.]|stale_tunnel[.]sh watch" | cut -c1-160 || echo "no jobs running"
     docker ps --format '{{.Names}} {{.Status}}' --filter name=minisweagent- ;;
   *)
-    sed -n '2,9p' "$0"; exit 2 ;;
+    sed -n '2,10p' "$0"; exit 2 ;;
 esac

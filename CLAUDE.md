@@ -67,7 +67,7 @@ python -m phase2.run --instances <ids|@file> --conditions <c,...> --seeds <s,...
 python -m phase2.evaluate [--conditions c,...] [--seeds s,...]   # harness verdicts -> runs/*/eval.json, phase2/results/results.csv (WSL)
 python -m phase2.inject [--groups g,...]   # Stage D: stale variants -> phase2/data/variants/ + manifest.jsonl (Windows venv)
 python -m phase2.select_tasks     # final <=40 tasks -> phase2/data/final_ids.txt, final_tasks.csv (Windows venv)
-bash phase2/jobs.sh watcher|pilot|run <name> <args>|status   # long jobs, detached inside WSL; logs/<name>.log
+bash phase2/jobs.sh watcher|pilot|main <seeds>|run <name> <args>|status   # long jobs, detached inside WSL; logs/<name>.log
 ```
 
 Long jobs (tunnel watcher, agent batches) must run detached via `phase2/jobs.sh`, not as
