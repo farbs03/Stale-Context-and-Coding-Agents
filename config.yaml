@@ -167,6 +167,7 @@ phase2:
   stale_categories: {structure: PATH, impl_api: IDENT, conventions: CONVENTION}
   seeds: [0, 1, 2]
   calibration_seed: 1000     # calibration runs are excluded from the analysis
+  n_final_tasks: 40          # main-run tasks (phase2.select_tasks; rule in DECISIONS.md)
 
   model:
     # Chosen 2026-12-06 (DECISIONS.md): official FP8 checkpoint, thinking disabled.
