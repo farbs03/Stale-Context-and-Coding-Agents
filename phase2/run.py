@@ -321,7 +321,15 @@ def main(argv: list[str] | None = None) -> int:
     if not jobs:
         return 0
     if not endpoint_ok(cfg):
-        raise SystemExit("model endpoint not reachable or wrong model; run phase2.check_env")
+        # The batch may start in a gap between chain jobs: wait for the server, don't exit.
+        limit = cfg["agent"].get("batch_start_max_wait_minutes", 0)
+        print(f"{time.strftime('%F %T')} model endpoint not reachable; waiting up to {limit} min",
+              flush=True)
+        try:
+            waited = wait_for_endpoint(lambda: endpoint_ok(cfg), 60 * limit)
+        except EndpointOutage as e:
+            raise SystemExit(f"{e}; run phase2.check_env")
+        print(f"{time.strftime('%F %T')} endpoint back after {waited / 60:.0f} min", flush=True)
     # mini-swe-agent's inner retry (default 10 attempts, ~6 min) only delays outage detection;
     # phase2.endpoint does the long wait.
     os.environ["MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT"] = str(cfg["agent"]["model_retry_attempts"])

@@ -45,7 +45,7 @@ case "${1:-}" in
     name=$2; shift 2
     start "$name" "$stamp start; $PY -m phase2.run $*; $PY -m phase2.evaluate; $stamp done" ;;
   main)  # main runs, seed-major: bash phase2/jobs.sh main 1 2  (evaluates after each seed)
-    # Optional env: CONDS=c1,c2 (default: the six original conditions), NAME=<log name>,
+    # Optional env: CONDS=c1,c2 (default: the six original conditions), JOB_NAME=<log name>,
     # AFTER=<pid> (wait for that job to exit first, so two batches never share the server).
     shift; cmd=""
     conds=${CONDS:-none,accurate,stale_structure,stale_impl_api,stale_conventions,stale_irrelevant}
@@ -58,7 +58,7 @@ case "${1:-}" in
       cmd+="$stamp seed $s start; $PY -m phase2.run --instances @phase2/data/final_ids.txt \
 --conditions $conds --seeds $s --workers 4; $PY -m phase2.evaluate --conditions $conds --seeds $s; "
     done
-    start "${NAME:-main_s$(IFS=; echo "$*")}" "$cmd $stamp done" ;;
+    start "${JOB_NAME:-main_s$(IFS=; echo "$*")}" "$cmd $stamp done" ;;
   status)
     pgrep -af "phase2[.]|stale_tunnel[.]sh watch" | cut -c1-160 || echo "no jobs running"
     docker ps --format '{{.Names}} {{.Status}}' --filter name=minisweagent- ;;

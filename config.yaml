@@ -208,6 +208,9 @@ phase2:
     # Server restarts (phase2/endpoint.py): a run waits up to this long for the endpoint to
     # return, then ends as infra_error (re-run later). Covers restart + standby queue wait.
     outage_max_wait_minutes: 180
+    # A batch that starts while the server is down waits this long before giving up (standby
+    # queue waits between chain jobs reached ~7 h on 2026-12-07).
+    batch_start_max_wait_minutes: 720
     model_retry_attempts: 3       # mini-swe-agent's inner retry before the outage wait starts
     container_timeout: "12h"      # Docker container lifetime (mini-swe-agent default 2h)
 
