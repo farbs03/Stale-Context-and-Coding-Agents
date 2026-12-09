@@ -110,3 +110,18 @@ def test_detect_tokens_override_manifest_values():
     assert r["stale_error"] and r["recovered"] and r["recovery_steps"] == 1
     nan_v = dict(IDENT_V, detect_stale=float("nan"))       # pandas NaN for older manifest rows
     assert detect(load_steps(traj(("", ["grep BaseQuery x"], [("", 1)]))), nan_v)["followed_stale"]
+
+
+def test_baseline_hits_per_condition():
+    from phase2.detectors import baseline_hits
+    variants = [dict(PATH_V, condition="stale_structure"),
+                dict(IDENT_V, condition="stale_impl_api"),
+                {"stale_value": "tests/sqlite_settings.py", "accurate_value": "tests/test_sqlite.py",
+                 "fact_type": "PATH", "detect_stale": "sqlite_settings",
+                 "condition": "stale_testing"}]
+    steps = load_steps(traj(("", ["ls django/db/sql", "python runtests.py --settings=sqlite_settings"],
+                             [("", 2), ("", 1)])))
+    assert baseline_hits(steps, variants) == {"baseline_stale_structure": True,
+                                              "baseline_stale_impl_api": False,
+                                              "baseline_stale_testing": True}
+    assert baseline_hits(steps, []) == {}

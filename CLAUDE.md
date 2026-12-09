@@ -70,6 +70,7 @@ python -m phase2.inject_testing   # Stage D addendum: stale_testing variants (ap
 python -m phase2.select_tasks     # final <=40 tasks -> phase2/data/final_ids.txt, final_tasks.csv (Windows venv)
 python -m phase2.detectors         # Stage F (heuristic): per-run behaviour columns -> phase2/results/detectors.csv
 python -m phase2.validate_detectors [--n 30]   # Stage F: review cards -> phase2/results/detector_cards/ + detector_labels.csv (never overwrites labels)
+python -m phase2.analyze           # Stage G: paired task-level stats -> outputs/tables/phase2_*.tex, outputs/figures/phase2_*.pdf, outputs/phase2_summary.md, phase2/results/comparisons.csv (run detectors first)
 bash phase2/jobs.sh watcher|pilot|main <seeds>|run <name> <args>|status   # long jobs, detached inside WSL; logs/<name>.log
 ```
 

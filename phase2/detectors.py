@@ -12,8 +12,10 @@ Per run, from traj.json plus the Stage D manifest row of its stale variant:
                     (+ recovery_steps, recovery_tokens = prompt+completion tokens in between)
   flagged           an assistant sentence says the context file / stale value is wrong
                     (flagged_final: same, but only the last FINAL_MESSAGES assistant messages)
-  baseline_hit      control runs (none/accurate): any of the task's four stale values in a
+  baseline_hit      control runs (none/accurate): any of the task's stale values in a
                     command; measures the false-positive rate of followed_stale
+  baseline_<cond>   control runs: the same, for that stale condition's value only (the paired
+                    control for followed_stale in phase2.analyze)
 
 Deviations from PLAN_phase2.md Stage F wording are logged in DECISIONS.md.
 Usage: python -m phase2.detectors   -> phase2/results/detectors.csv
@@ -204,6 +206,12 @@ def baseline_hit(steps: list[Step], variants: list[dict[str, Any]]) -> bool:
     return any(p.search(c) for s in steps for c in s.commands for p in pats)
 
 
+def baseline_hits(steps: list[Step], variants: list[dict[str, Any]]) -> dict[str, bool]:
+    """Per stale condition: does this control run type that condition's stale value?
+    The paired control rate for followed_stale (same task, same value, no stale file)."""
+    return {f"baseline_{v['condition']}": baseline_hit(steps, [v]) for v in variants}
+
+
 def load_manifest() -> pd.DataFrame:
     return pd.DataFrame([json.loads(l) for l in open(MANIFEST, encoding="utf-8")])
 
@@ -238,6 +246,7 @@ def main() -> None:
                                                 "stale_value", "accurate_value")})
         else:
             row["baseline_hit"] = baseline_hit(steps, by_task.get(iid, []))
+            row.update(baseline_hits(steps, by_task.get(iid, [])))
         row.update(detect(steps, variant))
         rows.append(row)
     df = pd.DataFrame(rows)
