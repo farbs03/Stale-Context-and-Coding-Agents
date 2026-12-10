@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Agent behaviour toward the stale fact (heuristic detectors). Followed = the stale value typed in a command; Control = the same value typed in accurate file runs of the same tasks. Verified first and Error are among followed runs, Recovered among runs with an error.}
+\label{tab:p2-behaviour}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Condition & Followed & Control & Diff (pp) & 95\% CI & p (Holm) & Verified first & Error & Recovered & Flagged \\
+\midrule
+Stale: structure & 1/120 (1\%) & 0/120 (0\%) & +0.8 & [+0.0, +2.5] & 1.000 & 1/1 (100\%) & 1/1 (100\%) & 1/1 (100\%) & 0/120 (0\%) \\
+Stale: impl./API & 0/120 (0\%) & 0/120 (0\%) & +0.0 & [+0.0, +0.0] & 1.000 & n/a & n/a & n/a & 0/120 (0\%) \\
+Stale: conventions & 0/120 (0\%) & 0/120 (0\%) & +0.0 & [+0.0, +0.0] & 1.000 & n/a & n/a & n/a & 0/120 (0\%) \\
+Stale: irrelevant & 0/120 (0\%) & 0/120 (0\%) & +0.0 & [+0.0, +0.0] & 1.000 & n/a & n/a & n/a & 0/120 (0\%) \\
+Stale: testing & 101/120 (84\%) & 0/120 (0\%) & +84.2 & [+74.1, +93.3] & <0.001 & 1/101 (1\%) & 86/101 (85\%) & 72/86 (84\%) & 2/120 (2\%) \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,8 +1,8 @@
 """Stage F: review cards for human validation of the (heuristic) detectors.
 
-Samples N stale-condition runs (seeded): every run with a positive detector first (followed,
-mentioned or flagged, so positives are checked for false positives), the rest spread evenly
-over the stale conditions (checked for false negatives). Writes one markdown card per run
+Samples N stale-condition runs (seeded, stratified; see sample()): positive runs (followed,
+mentioned or flagged; checked for false positives) take at most half the cards, rare ones
+always included; negatives spread evenly over the stale conditions (false negatives). Writes one markdown card per run
 plus a label sheet whose *_human columns only the researcher fills.
 
 Usage: python -m phase2.validate_detectors [--n 30]
@@ -30,15 +30,30 @@ DETECTOR_COLS = ["followed_stale", "mentioned_stale", "first_use_kind", "verifie
                  "recovery_steps", "recovery_tokens", "flagged", "flagged_final"]
 
 
+RARE_POSITIVES = 5   # a condition with fewer positive runs than this has all of them carded
+
+
 def sample(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
+    """Seeded, stratified: positives (followed / mentioned / flagged) take at most n // 2
+    cards. Every positive from a condition with < RARE_POSITIVES of them is kept (edge
+    cases); the rest of the positive budget is a random draw from the other positives.
+    Negatives fill the remaining cards round-robin over the stale conditions."""
     rng = random.Random(seed)
-    pos = df[df.followed_stale.astype(bool) | df.mentioned_stale.astype(bool) | df.flagged.astype(bool)]
-    picked = list(pos.index)[:n]
-    rest = df.drop(index=pos.index)
+    is_pos = (df.followed_stale.astype(bool) | df.mentioned_stale.astype(bool)
+              | df.flagged.astype(bool))
+    pos = df[is_pos]
+    counts = pos.condition.value_counts()
+    rare = [i for i in pos.index if counts[pos.at[i, "condition"]] < RARE_POSITIVES]
+    common = sorted(set(pos.index) - set(rare), key=str)
+    rng.shuffle(common)
+    budget = n // 2
+    picked = rare[:budget] + common[:max(0, budget - len(rare))]
+    rest = df[~is_pos]
     conds = sorted(rest.condition.unique())
     pools = {c: sorted(rest.index[rest.condition == c], key=str) for c in conds}
     for c in conds:
         rng.shuffle(pools[c])
+    rng.shuffle(conds)              # which conditions get the extra card when n is uneven
     while len(picked) < n and any(pools.values()):
         for c in conds:
             if pools[c] and len(picked) < n:
