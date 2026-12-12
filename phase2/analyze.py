@@ -390,7 +390,7 @@ def main() -> int:
                  f"Paired cost differences vs {LABELS[ref].lower()} (mean per-task difference, "
                  f"{ci} bootstrap CI; Holm within each outcome).", f"tab:p2-cost-{ref}")
     booktabs(t_beh, TABLES / "phase2_behaviour.tex",
-             "Agent behaviour toward the stale fact (heuristic detectors). Followed = the stale "
+             "Agent behavior toward the stale fact (heuristic detectors). Followed = the stale "
              f"value typed in a command; Control = the same value typed in "
              f"{LABELS[acfg['followed_control']].lower()} runs of the same tasks. Verified "
              "first and Error are among followed runs, Recovered among runs with an error.",
