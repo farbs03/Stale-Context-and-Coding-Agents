@@ -1,6 +1,6 @@
 # Stale Context Files and Coding Agents
 
-Course project (CS 593, Advanced Software Engineering, Purdue) studying what happens when a
+Course project (CS 593-ASE) studying what happens when a
 repository's agent context file (CLAUDE.md / AGENTS.md) goes out of date.
 
 - **Phase 1 (RQ1):** mine the history of context files in 150 GitHub repositories, flag
