@@ -16,3 +16,5 @@ report
 phase2/runs/
 phase2/harness/
 logs/
+
+outputs/presentation/
