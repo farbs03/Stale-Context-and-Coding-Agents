@@ -70,6 +70,9 @@ python -m phase2.inject_testing   # Stage D addendum: stale_testing variants (ap
 python -m phase2.select_tasks     # final <=40 tasks -> phase2/data/final_ids.txt, final_tasks.csv (Windows venv)
 python -m phase2.detectors         # Stage F (heuristic): per-run behaviour columns -> phase2/results/detectors.csv
 python -m phase2.validate_detectors [--n 30]   # Stage F: review cards -> phase2/results/detector_cards/ + detector_labels.csv (never overwrites labels)
+python -m phase2.validate_detectors --blind     # cards without detector output -> detector_cards_blind/ (for the blind LLM labeller -> detector_labels_llm.csv)
+python -m phase2.validate_detectors --review [--spot 5]   # cards for the author to check (LLM vs detector disagreements + seeded spot checks) -> detector_review.csv
+python -m phase2.validate_detectors --agreement   # detector vs reference (author label if given, else LLM) -> detector_agreement.csv, outputs/tables/phase2_detector_agreement.tex
 tar -xzf phase2/data/runs_archive.tar.gz   # restores phase2/runs/ (traj/meta/eval/patch, 919 runs; API key redacted) for detectors/command_use
 python -m phase2.command_use       # heuristic: runs typing runtests.py / test_sqlite / AGENTS.md -> phase2/results/command_use.csv
 python -m phase2.analyze           # Stage G: paired task-level stats -> outputs/tables/phase2_*.tex, outputs/figures/phase2_*.pdf, outputs/phase2_summary.md, phase2/results/comparisons.csv (run detectors first)
